@@ -1,46 +1,46 @@
 # Our Little World · Build Our Home
 
-V0.3 · Private release 19. Join the same server and check the save status in Bag before a long build. If the session is unsaved, changes can disappear when you leave.
+V0.3.1 · Thai-default UX, localization and gameplay-feel refinement (saved as cloud version 21 on [place 79412586069118](https://www.roblox.com/games/79412586069118), ready to publish in Studio; V0.3 published version 19 preserved). Join the same server and check the save status at the bottom of **กระเป๋า (Bag)** before a long build.
 
-Open [the private world](https://www.roblox.com/games/79412586069118) together. The cottage, ten beds and pond are home. Face the front door for the lake on the left and the windmill on the right. The woodland and bridge lie behind the cottage. Turn away from the door to find the meadow and Sunset Hill. Look for the sealed envelope under the pergola. Tap the note to fold it.
+เปิด [Our Little World](https://www.roblox.com/games/79412586069118) เข้ามาเล่นด้วยกันได้เลย กระท่อมเดิม แปลงสวน 10 แปลง และสระบัวคือบ้านของเรา หันหน้าเข้าประตูบ้านจะเห็นทะเลสาบอยู่ซ้ายมือและกังหันลมอยู่ขวามือ ป่าสนและสะพานไม้อยู่ด้านหลังกระท่อม หันหลังให้ประตูบ้านจะเจอทุ่งหญ้าและ **เนินชมตะวัน (Sunset Hill)** — มองหาซองจดหมายใต้ซุ้มไม้แล้วกด E เพื่ออ่าน แตะที่การ์ดเพื่อพับเก็บ
 
-## Your first home
+## เริ่มสร้างบ้านหลังแรก (Your first home)
 
-Try the amber tree just beyond the bench on the lake side. Cut it down and split a rock among the flowers. One tree and one rock provide enough for a small cottage. You can also clear and build elsewhere.
+ลองเริ่มจากต้นไม้สีเหลืองทองใกล้เก้าอี้ริมทะเลสาบ ตัดไม้และขุดก้อนหินแถวดอกไม้ ต้นไม้ 1 ต้นกับหิน 1 ก้อนก็พอสร้างกระท่อมน้อยได้หนึ่งหลัง หรือจะเลือกเคลียร์พื้นที่สร้างที่อื่นก็ได้ตามใจ
 
-1. Select the axe, aim at the trunk and click twice. Use the pickaxe on a rock. Watch the outline and the tool hint. Approach the base if you are too far away.
-2. Open **Make**, select **Oak floor**, choose **Make one** and then **Build**. Move the green preview over clear land and click to place. A red preview means the spot is blocked. Check the hint. Touch players tap the site, then Place.
-3. Make three walls and a doorway. Aim at different edges of the floor to snap each one on. Stand clear of the edge. Aim inside the floor to add a roof. R rotates the roof ridge. Leave a doorway and use E to open it. Try **Salvage** to take a piece back into your bag. Reclaim supported pieces before lifting a floor.
-4. Share the work. In **Bag → Share**, choose an item and give or take one at a time. Counts show bag on the left and chest on the right. A placed chest opens the same shared stock. Either player can build or reclaim shared pieces.
-5. Gather seeds from flowers. Plant in the garden or on clear grass, water and harvest. Grow wheat or pumpkins for animals. Feed a chicken to get an egg, or fish for supper. Use Make to set a table for two. Walk onto a seat to sit and jump to get up.
+1. เลือก **ขวาน (1)** เล็งที่ลำต้นแล้วคลิก 2 ครั้ง ใช้ **อีเต้อ (2)** ขุดก้อนหิน 2 ครั้ง สังเกตเส้นไฮไลต์และข้อความแนะนำเหนือแถบเครื่องมือ
+2. เปิด **ประดิษฐ์ (C)** เลือก **พื้นไม้โอ๊ค** (รายการที่ทำได้จะขึ้นป้ายสีเขียว **✓ ทำได้** พร้อมเช็กวัตถุดิบชัดเจน) กด **ประดิษฐ์ 1 ชิ้น** แล้วกด **นำไปก่อสร้าง** เล็งพื้นหญ้าโล่งให้เงาพรีวิวเป็นสีเขียวแล้วคลิกวาง (เงาสีแดงจะบอกเหตุผลชัดเจนว่าติดอะไร) ใช้ปุ่ม **หมุน · R** หรือกด **เก็บมือ · X** ได้ตลอด ผู้เล่นบนจอสัมผัสแตะเลือกจุดแล้วกดปุ่ม **วาง**
+3. ประดิษฐ์ **ผนังไม้โอ๊ค** 3 แผ่นและ **ประตูบ้าน** 1 บาน เล็งใกล้ขอบพื้นเพื่อให้ล็อกเข้าขอบอัตโนมัติ เล็งกลางพื้นเพื่อวาง **หลังคากระเบื้อง** (กด R หรือปุ่มหมุนเพื่อหมุนสันหลังคา) กด **E** เปิด-ปิดประตู และใช้ **รื้อเก็บ (6)** เพื่อเก็บชิ้นส่วนกลับเข้ากระเป๋า (รื้อผนัง/หลังคาก่อนรื้อพื้น)
+4. ช่วยกันสร้างผ่าน **คลังส่วนกลาง (Shared Storage)**: เปิด **กระเป๋า → คลังส่วนกลาง** หรือกดที่หีบเก็บของที่วางไว้ เลือกของแล้วกด **ฝากเข้าคลัง 1 ชิ้น →** หรือ **← หยิบจากคลัง 1 ชิ้น** ทั้งสองคนสามารถช่วยกันวางหรือรื้อเก็บของในบ้านร่วมกันได้
+5. ใช้ **เก็บเกี่ยว (3)** ตัดดอกไม้ป่าเก็บเมล็ด เปิด **กระเป๋า (B)** เลือกเมล็ดปลูกบนแปลงหรือหญ้าโล่ง ใช้ **รดน้ำ (4)** หรือกด **E** (ต้นอ่อนจะขึ้นสัญลักษณ์ `💧` และส่องแสงสีทอง `✨` เมื่อสุกพร้อมเก็บ) ปลูกข้าวสาลีหรือฟักทองป้อนน้องสัตว์เพื่อรับไข่/ดอกไม้ หรือเหวี่ยง **เบ็ดตกปลา (5)** ที่ทะเลสาบแล้วจัดโต๊ะมื้อค่ำสำหรับสองคน
 
-## Controls
+## การควบคุม (Controls)
 
-| Key or belt | What to do |
+| ปุ่มหรือแถบเครื่องมือ | หน้าที่ |
 | --- | --- |
-| 1 · Axe | Chop mature trees. Replant pine or cherry seeds. Wild sources grow back if the space stays free. |
-| 2 · Pickaxe | Mine stone in two hits. |
-| 3 · Gather | Cut wild plants for seeds and flowers. Harvest mature crops for products and more seed. |
-| 4 · Water | Aim at a new planting. E also waters or harvests nearby. Crops grow in about six seconds and trees in ten. |
-| 5 · Fish | Aim at Minnow Lake or the lily pond. Cast, watch the float turn gold, then click again within nine seconds. Stay near your cast. |
-| 6 · Salvage | Recover a building piece, decoration or planted seed. Stand up before moving seats. |
-| B · Bag | Inspect supplies or select seeds and crafted items. Share opens common storage. Guide shows the basics. |
-| C · Make | Pick a recipe. Costs show held / needed. Crafting spends your own supplies. Placement uses the crafted piece. |
-| R · Turn | Rotate in quarter turns. Walls and doors favor the nearest edge. Aim near the floor center to select the direction with R. |
-| X | Put away the current item. Selecting the same tool again also clears it. |
-| Q / F | Pet or ask a friend to follow or stay with Q. Feed with F using wheat first, then pumpkin. Feeding near a hen house gives an extra product. |
-| E | Doors, gates, garden prompts, chest and the hill letter. Approach the object and face it. |
+| 1 · ขวาน (Axe) | ตัดต้นไม้ใน 2 ครั้ง ได้ไม้และเมล็ดพันธุ์ ต้นไม้ป่าจะงอกกลับมาเองถ้าพื้นที่ยังโล่ง |
+| 2 · อีเต้อ (Pickaxe) | ขุดหินใน 2 ครั้ง ได้หินสำหรับก่อสร้าง |
+| 3 · เก็บเกี่ยว (Gather) | ตัดดอกไม้ป่าเก็บเมล็ด และเก็บเกี่ยวพืชที่สุกแล้ว |
+| 4 · รดน้ำ (Water) | รดน้ำต้นอ่อนที่เพิ่งปลูก (หรือกด E ใกล้ต้น) พืชโตในราว 5 วินาที และต้นไม้ราว 8.5 วินาที |
+| 5 · เบ็ดตกปลา (Fish) | เล็งผิวน้ำที่ทะเลสาบหรือสระบัว เหวี่ยงเบ็ด รอทุ่นเปลี่ยนเป็นสีทองพร้อมวงน้ำ แล้วคลิกหรือแตะแถบแจ้งเตือนภายใน 10 วินาที |
+| 6 · รื้อเก็บ (Salvage) | เก็บสิ่งปลูกสร้าง ของตกแต่ง หรือต้นอ่อนกลับเข้ากระเป๋า (ลุกจากเก้าอี้ก่อนรื้อ) |
+| B · กระเป๋า (Bag) | ดูของที่จัดหมวดหมู่ไว้ เลือกเมล็ดหรือสิ่งปลูกสร้างไปใช้งาน หรือไปหน้า **คลังส่วนกลาง** และ **คู่มือ** |
+| C · ประดิษฐ์ (Craft) | ดูสูตรที่จัดหมวดชัดเจน แสดงวัตถุดิบที่มี/ที่ขาดเป็นสีเขียว-แดง และป้าย **✓ ทำได้** |
+| R · หมุน / X · เก็บมือ | หมุนชิ้นส่วนทีละ 90° หรือเก็บของในมือ (มีปุ่มให้คลิกโดยไม่ต้องจำปุ่มลัด) |
+| Q / F | กด **Q** ลูบหัวหรือเรียกน้องสัตว์เดินตาม/ให้อยู่กับที่ กด **F** ให้อาหาร (ใช้ข้าวสาลีก่อน ตามด้วยฟักทอง; ป้อนใกล้เล้าไก่ได้โบนัสเพิ่ม) |
+| E | เปิด-ปิดประตูบ้าน ประตูรั้ว รดน้ำ/เก็บเกี่ยวพืชใกล้ตัว เปิดหีบเก็บของ และอ่านจดหมายบนเนินชมตะวัน |
+| แถบด้านบน | แสดงจำนวน **ไม้ · หิน · ดอกไม้** แบบเรียลไทม์ พร้อมปุ่มสลับภาษา **ไทย / EN** และปุ่มเปิด-ปิดเสียงนกธรรมชาติ **♪** |
 
-## Saving and co-op
+## การบันทึกและการเล่นด้วยกัน (Saving and co-op)
 
-The private experience uses a single homestead key. Both players share the buildings, plants, decor, chest and animal friendships. Each keeps their own supplies. Join the same server for real-time play. Check the bottom of the bag for save status. Online autosaves run every 45 seconds and on shutdown. A busy, offline or failed session may lose progress. Studio sessions always reset. Tools have no durability. There are no daily requirements, hunger or animal neglect penalties.
+เกมใช้ระบบบันทึกบ้านร่วมกันชุดเดิม (`OLW_Homestead_03` / คีย์ `OurHome` เวอร์ชัน 1) สิ่งปลูกสร้าง พืชที่ปลูก ของในคลังส่วนกลาง และความสนิทของน้องสัตว์จะแชร์ร่วมกันทั้งสองคน ส่วนของในกระเป๋าจะแยกเก็บของแต่ละคน เช็กสถานะบันทึกได้ที่แถบด้านล่างของหน้า **กระเป๋า** ระบบบันทึกอัตโนมัติทำงานทุก 45 วินาทีและตอนปิดเซิร์ฟเวอร์ โหมด Studio จะไม่เขียนทับข้อมูลเซิร์ฟเวอร์จริง
 
-## Learn the project
+## โครงสร้างโปรเจกต์ (Learn the project)
 
-In Studio, Gardener starts World. Fields handles plants and gathering, Life runs fishing and animal behavior, Tools builds handheld models and Save manages shared storage. ReplicatedStorage holds Book, Aim and Build. Letter owns the HUD, input and editable message. ClearView fades obstructing foliage. Gameplay uses the GardenAction remote with server checks for inventory, reach and placement. The editable scripts live in src. Setup.luau is an Edit migration for a V0.2 copy and must never run as a gameplay script.
+ใน Studio: `ServerScriptService.Gardener` เรียก `World` (`Fields` จัดการพืชและการเก็บทรัพยากร, `Life` จัดการตกปลาและสัตว์, `Tools` จัดการโมเดลเครื่องมือ เสียง และเอฟเฟกต์, `Save` จัดการ DataStore และ lease). `ReplicatedStorage` เก็บ `Locale` (ตารางภาษาไทย/อังกฤษกลาง), `Book`, `Aim` และ `Build`. `StarterPlayerScripts.Letter` ดูแล HUD ภาษาไทย, เมนู, เสียงบรรยากาศ และข้อความส่วนตัวที่แก้ได้ในบรรทัดที่ 2. `ClearView` ทำให้พุ่มไม้ที่บังกล้องโปร่งแสง. ไฟล์ซอร์สทั้งหมดอยู่ใน `src/`.
 
 ## Play together
 
-Keep visibility private. In Studio use File > Manage Audience > Invite early testers > Invite. Select only your wife's eligible account, then choose Invite yourself. Roblox may require age checks or Trusted Friend status. She should accept the preview invitation. Open https://www.roblox.com/games/79412586069118 first, then have her use Join on your Roblox profile when available. Check that both names appear in one player list. A link alone grants no access.
+Keep visibility private before inviting (check Experience Settings → Access / Permissions in Creator Hub or Studio). In Studio use File > Manage Audience > Invite early testers > Invite. Select only your wife's eligible account, then choose Invite yourself. Open https://www.roblox.com/games/79412586069118 first, then join the same server so both names appear in one player list.
 
-For a local preview, open the backup in Studio, choose Server & Clients, set 2 and press F7. Wait for both player windows. Switch between them to try the shared garden. Use End Session to stop.
+For a local preview, open `Our Little World V0.3.1.rbxl` in Studio, choose Server & Clients (2) and press F7.

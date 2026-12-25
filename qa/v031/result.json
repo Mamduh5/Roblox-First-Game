@@ -1,0 +1,75 @@
+{
+  "Player1": 12,
+  "Player2": 12,
+  "snapshot": "{\"chest\":{\"Wood\":0,\"Pumpkin\":1},\"animals\":{\"Poppy\":{\"x\":55,\"friend\":false,\"z\":15},\"Biscuit\":{\"x\":51,\"friend\":false,\"z\":10},\"Clover\":{\"x\":-10.796133041381836,\"friend\":true,\"z\":33.22104263305664},\"Pip\":{\"x\":24,\"friend\":false,\"z\":52}},\"bags\":{\"-1\":{\"Stone\":12,\"WheatSeed\":1,\"Floor\":0,\"Lantern\":0,\"SunflowerSeed\":2,\"Fish\":1,\"DaisySeed\":3,\"PumpkinSeed\":2,\"Roof\":0,\"CherrySeed\":3,\"Wall\":0,\"PineSeed\":1,\"Pumpkin\":1,\"Wood\":6},\"-2\":{\"Stone\":2,\"WheatSeed\":3,\"SunflowerSeed\":2,\"DaisySeed\":3,\"PumpkinSeed\":5,\"Wood\":0,\"CherrySeed\":1,\"Pumpkin\":0,\"PineSeed\":1,\"Flower\":2,\"Door\":0}},\"plants\":[[\"Wheat\",-32,0,18,4]],\"build\":[[\"Floor\",-24,24,0],[\"Wall\",-24,24,3],[\"Door\",-24,24,1],[\"Wall\",-24,24,0],[\"Wall\",-24,24,2],[\"Roof\",-24,24,1],[\"Lantern\",-31,13,0]]}",
+  "status": "PASS",
+  "native": "Enum.TestRunStatus.Pass",
+  "phase": "complete",
+  "clients": {
+    "Player1": {
+      "status": "PASS",
+      "role": "builder",
+      "passed": [
+        "Both avatars and resources present",
+        "2 axe hits +24 wood, 2 pick hits +14 stone",
+        "Floor consumed 4 wood + 1 stone, placed 1/1",
+        "Saw clearing, shared floor, 2 wood + 2 pumpkin in chest",
+        "Took pumpkin, crafted 3 walls and a rotated roof, spent 13 wood + 2 stone",
+        "Both observed completed cabin, open door and grower inside",
+        "Cast, bite and reel yielded +1 fish",
+        "Planted and grew wheat off plot",
+        "Built, reclaimed and reused lantern",
+        "Sunset Hill letter opened and folded"
+      ],
+      "inventory": {
+        "Stone": 12,
+        "WheatSeed": 1,
+        "Lantern": 0,
+        "SunflowerSeed": 2,
+        "DaisySeed": 3,
+        "Ready": true,
+        "Floor": 0,
+        "First": true,
+        "Wood": 6,
+        "TestStep": 12,
+        "Roof": 0,
+        "PumpkinSeed": 2,
+        "CherrySeed": 3,
+        "Wall": 0,
+        "PineSeed": 1,
+        "Pumpkin": 1,
+        "Fish": 1
+      }
+    },
+    "Player2": {
+      "status": "PASS",
+      "role": "grower",
+      "passed": [
+        "Both avatars and resources present",
+        "Wildflower to seeds",
+        "Bed planted, watered, grew to stage 4, harvested 3 pumpkins and 2 seeds",
+        "Saw clearing, shared floor, 2 wood + 2 pumpkin in chest",
+        "Used shared wood in 4-wood doorway, placed on existing floor",
+        "Both observed completed cabin, open door and grower inside",
+        "Harvest fed Clover, earned a flower, followed then stayed",
+        "Sunset Hill letter opened and folded"
+      ],
+      "inventory": {
+        "Wood": 0,
+        "WheatSeed": 3,
+        "Stone": 2,
+        "First": false,
+        "SunflowerSeed": 2,
+        "Ready": true,
+        "DaisySeed": 3,
+        "PumpkinSeed": 5,
+        "Pumpkin": 0,
+        "CherrySeed": 1,
+        "TestStep": 12,
+        "PineSeed": 1,
+        "Flower": 2,
+        "Door": 0
+      }
+    }
+  }
+}

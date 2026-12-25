@@ -1,0 +1,468 @@
+-- Centralized Thai-first localization with English fallback.
+-- Internal IDs, save keys and networking verbs remain stable English identifiers.
+local Locale = {}
+Locale.lang = "th"
+
+local names = {
+ th = {
+  Axe = "ขวาน", Pick = "อีเต้อ", Sickle = "เก็บเกี่ยว", Can = "รดน้ำ", Rod = "เบ็ดตกปลา", Hammer = "รื้อเก็บ",
+  Wood = "ไม้", Stone = "หิน", Flower = "ดอกไม้", Pumpkin = "ฟักทอง", Wheat = "ข้าวสาลี", Fish = "ปลา", Egg = "ไข่ไก่",
+  PumpkinSeed = "เมล็ดฟักทอง", WheatSeed = "เมล็ดข้าวสาลี", DaisySeed = "เมล็ดเดซี่",
+  SunflowerSeed = "เมล็ดทานตะวัน", CherrySeed = "เมล็ดซากุระ", PineSeed = "เมล็ดสน",
+  Floor = "พื้นไม้โอ๊ค", StoneFloor = "พื้นหิน", Wall = "ผนังไม้โอ๊ค", StoneWall = "ผนังหิน",
+  Door = "ประตูบ้าน", Roof = "หลังคากระเบื้อง", Fence = "รั้วไม้", Gate = "ประตูรั้ว",
+  Shelter = "เล้าไก่", Bench = "ม้านั่งไม้", Lantern = "โคมไฟ", Flowerpot = "กระถางดอกไม้",
+  Chest = "หีบเก็บของ", Supper = "โต๊ะมื้อค่ำปลา", Brunch = "โต๊ะมื้อสายไข่",
+  Daisy = "ดอกเดซี่", Sunflower = "ดอกทานตะวัน", Cherry = "ต้นซากุระ", Pine = "ต้นสน",
+  Clover = "โคลเวอร์", Pip = "ปิ๊ป", Biscuit = "บิสกิต", Poppy = "ป๊อปปี้",
+  sun_carp = "ปลาคาร์ปทอง", silver_trout = "ปลาเทราต์เงิน", rose_minnow = "ปลาซิวชมพู",
+ },
+ en = {
+  Axe = "Axe", Pick = "Pickaxe", Sickle = "Gather", Can = "Water", Rod = "Fishing Rod", Hammer = "Salvage",
+  Wood = "Wood", Stone = "Stone", Flower = "Flower", Pumpkin = "Pumpkin", Wheat = "Wheat", Fish = "Fish", Egg = "Egg",
+  PumpkinSeed = "Pumpkin seed", WheatSeed = "Wheat seed", DaisySeed = "Daisy seed",
+  SunflowerSeed = "Sunflower seed", CherrySeed = "Cherry seed", PineSeed = "Pine seed",
+  Floor = "Oak floor", StoneFloor = "Stone floor", Wall = "Oak wall", StoneWall = "Stone wall",
+  Door = "Doorway", Roof = "Tile roof", Fence = "Fence", Gate = "Gate",
+  Shelter = "Hen house", Bench = "Bench", Lantern = "Lantern", Flowerpot = "Planter",
+  Chest = "Chest", Supper = "Fish supper", Brunch = "Farm brunch",
+  Daisy = "Daisy", Sunflower = "Sunflower", Cherry = "Cherry tree", Pine = "Pine tree",
+  Clover = "Clover", Pip = "Pip", Biscuit = "Biscuit", Poppy = "Poppy",
+  sun_carp = "Sun carp", silver_trout = "Silver trout", rose_minnow = "Rose minnow",
+ },
+}
+
+local tips = {
+ th = {
+  Axe = "ฟันต้นไม้ 2 ครั้งเพื่อเก็บไม้และเมล็ดพันธุ์",
+  Pick = "ขุดหิน 2 ครั้งเพื่อเก็บหินก่อสร้าง",
+  Sickle = "ตัดดอกไม้ป่าเก็บเมล็ด หรือเก็บเกี่ยวพืชที่สุกแล้ว",
+  Can = "รดน้ำต้นอ่อนที่เพิ่งปลูกเพื่อให้เริ่มเติบโต",
+  Rod = "เหวี่ยงเบ็ดลงทะเลสาบหรือสระบัว แล้วกดซ้ำเมื่อปลากินเหยื่อ",
+  Hammer = "คลิกสิ่งปลูกสร้างหรือต้นอ่อนเพื่อรื้อเก็บคืนกระเป๋า",
+  Floor = "วางบนพื้นหญ้าโล่ง • ผนังและประตูจะล็อกเข้าขอบพื้นให้อัตโนมัติ",
+  StoneFloor = "วางบนพื้นหญ้าโล่ง • ผนังและประตูจะล็อกเข้าขอบพื้นให้อัตโนมัติ",
+  Wall = "เล็งใกล้ขอบของพื้นบ้านเพื่อติดผนัง",
+  StoneWall = "เล็งใกล้ขอบของพื้นบ้านเพื่อติดผนัง",
+  Door = "เล็งขอบพื้นบ้านที่ว่าง • กด E เพื่อเปิด-ปิดประตู",
+  Roof = "เล็งกลางพื้นบ้านเพื่อวางหลังคา • กด R เพื่อหมุนแนวสันหลังคา",
+  Fence = "วางรั้วไม้เรียงแนวรอบบ้านหรือสวน",
+  Gate = "เว้นช่องทางเดินผ่านแนวรั้ว • กด E เพื่อเปิด-ปิด",
+  Shelter = "สร้างใกล้ไก่เพื่อให้ได้ไข่เพิ่มเป็นพิเศษตอนให้อาหาร",
+  Bench = "วางม้านั่งพักผ่อน • เดินเข้าไปนั่งได้ และกระโดดเพื่อลุก",
+  Lantern = "วางโคมไฟส่องแสงอบอุ่นรอบบ้านและทางเดิน",
+  Flowerpot = "วางกระถางดอกไม้ตกแต่งรอบบ้าน",
+  Chest = "เปิดคลังของส่วนกลางได้จากหน้าบ้าน เหมือนหน้าคลังในกระเป๋า",
+  Supper = "โต๊ะมื้อค่ำใต้แสงเทียนสำหรับสองคน • เดินไปนั่งที่เก้าอี้ได้",
+  Brunch = "โต๊ะมื้อสายสำหรับสองคน • เดินไปนั่งที่เก้าอี้และกระโดดเพื่อลุก",
+  Seed = "ปลูกบนแปลงสวนหรือพื้นหญ้าโล่ง แล้วรดน้ำเพื่อให้เติบโต",
+  Wood = "ใช้ประดิษฐ์โครงสร้างบ้าน รั้ว และเฟอร์นิเจอร์ไม้",
+  Stone = "ใช้ประดิษฐ์พื้น ผนังหิน หลังคา และโคมไฟ",
+  Flower = "ใช้ประดิษฐ์กระถางดอกไม้หรือแปรรูปเป็นเมล็ดดอกไม้",
+  Pumpkin = "ใช้ให้อาหารน้องสัตว์ หรือทำเมล็ดฟักทองเพิ่ม",
+  Wheat = "ใช้ให้อาหารน้องสัตว์ ทำเมล็ดพันธุ์ หรือสร้างเล้าไก่",
+  Egg = "ใช้จัดโต๊ะมื้อสายสำหรับสองคนในหน้าประดิษฐ์",
+  Fish = "ใช้จัดโต๊ะมื้อค่ำปลาใต้แสงเทียนในหน้าประดิษฐ์",
+ },
+ en = {
+  Axe = "Chop a tree twice for wood and saplings",
+  Pick = "Strike a rock twice for stone",
+  Sickle = "Cut wildflowers for seeds or harvest a ripe crop",
+  Can = "Water a new planting to start growth",
+  Rod = "Cast into the lake or pond, then tap again on a bite",
+  Hammer = "Tap a build or crop to reclaim it into your bag",
+  Floor = "Aim at clear grass • walls snap to the edges",
+  StoneFloor = "Aim at clear grass • walls snap to the edges",
+  Wall = "Aim near an edge of a floor",
+  StoneWall = "Aim near an edge of a floor",
+  Door = "Aim at an open floor edge • press E to open",
+  Roof = "Aim inside a floor • press R to rotate ridge",
+  Fence = "Line up rails across the grass",
+  Gate = "Add a swinging path through your fence",
+  Shelter = "Feed a chicken nearby for a bonus egg",
+  Bench = "Place a cozy seat • walk on to sit, jump to stand",
+  Lantern = "Warm light for paths and porches",
+  Flowerpot = "Bright blooms to decorate your home",
+  Chest = "Opens the same shared storage as your bag",
+  Supper = "A candlelit table for two. Walk onto a stool to sit.",
+  Brunch = "Eggs for two at a small table. Jump to get up.",
+  Seed = "Plant on clear grass or a garden bed • water to grow",
+  Wood = "Build timber pieces in Crafting.",
+  Stone = "Craft floors, stone walls, roofs or lanterns.",
+  Flower = "Craft a planter or flower seeds.",
+  Pumpkin = "Feed animals or craft pumpkin seeds.",
+  Wheat = "Feed animals, craft seeds or build a hen house.",
+  Egg = "Craft a farm brunch table for two.",
+  Fish = "Craft a candlelit fish supper table.",
+ },
+}
+
+local strings = {
+ th = {
+  -- Tabs & Buttons
+  tab_bag = "กระเป๋า",
+  tab_make = "ประดิษฐ์",
+  tab_share = "คลังส่วนกลาง",
+  tab_guide = "คู่มือ",
+  btn_bag = "กระเป๋า",
+  btn_make = "ประดิษฐ์",
+  btn_rotate = "หมุน",
+  btn_place = "วาง",
+  btn_cancel = "เก็บมือ",
+  btn_build = "นำไปก่อสร้าง",
+  btn_plant = "นำไปปลูก",
+  btn_share = "ไปคลังส่วนกลาง",
+  btn_craft_one = "ประดิษฐ์ 1 ชิ้น",
+  btn_craft_two = "ประดิษฐ์ 2 เมล็ด",
+  btn_craft_locked = "วัตถุดิบยังไม่พอ",
+  btn_give = "ฝากเข้าคลัง 1 ชิ้น  →",
+  btn_take = "←  หยิบจากคลัง 1 ชิ้น",
+  -- Categories
+  cat_structure = "โครงสร้างบ้านและรั้ว",
+  cat_decor = "ของตกแต่งและโต๊ะอาหาร",
+  cat_seeds = "เมล็ดพันธุ์",
+  cat_goods = "วัตถุดิบและผลผลิต",
+  -- Detail labels
+  bag_empty = "ยังไม่มีของในกระเป๋า\nลองเก็บไม้ หิน หรือดอกไม้รอบบ้านดูนะ",
+  share_empty = "ยังไม่มีของในกระเป๋าหรือคลังส่วนกลาง",
+  owned_pair = "กระเป๋า %d   •   คลังส่วนกลาง %d",
+  share_legend = "แบ่งของกันใช้ได้ทั้งสองคน • ฝากหรือหยิบทีละชิ้น",
+  recipe_output = "ผลลัพธ์: %s ×%d",
+  recipe_ready = "✓ พร้อมประดิษฐ์",
+  recipe_missing = "ขาด %s อีก %d",
+  badge_can_craft = "ทำได้",
+  holding_item = "กำลังถือ: %s (เหลือ %d)",
+  -- Contextual hints
+  idle_kb = "เลือกเครื่องมือ 1–6  •  B กระเป๋า  •  C ประดิษฐ์  •  คลิกปุ่มด้านล่างได้เลย",
+  idle_touch = "แตะเลือกเครื่องมือด้านล่าง หรือเปิดกระเป๋า / ประดิษฐ์",
+  aim_ground = "เล็งไปยังพื้นดินหรือเป้าหมายที่ต้องการ",
+  place_ready = "คลิกเพื่อวาง %s  •  กด R หรือปุ่มหมุน",
+  place_ready_touch = "แตะตำแหน่งที่ต้องการ แล้วกดปุ่ม วาง",
+  move_closer = "ขยับเข้าไปใกล้อีกนิด",
+  still_growing = "%s • กำลังเติบโต (ระยะ %d/4)",
+  need_water_hint = "%s • รดน้ำเพื่อให้เริ่มโต (คลิก หรือกด E)",
+  ripe_hint = "%s • สุกพร้อมเก็บเกี่ยวแล้ว! (คลิก หรือกด E)",
+  try_tool = "ใช้ %s กับสิ่งนี้",
+  reclaim_hint = "คลิกเพื่อรื้อเก็บคืนกระเป๋า • %s",
+  chop_hint = "คลิกเพื่อตัดไม้  •  ครั้งที่ %d / 2",
+  mine_hint = "คลิกเพื่อขุดหิน  •  ครั้งที่ %d / 2",
+  gather_hint = "คลิกเพื่อเก็บดอกไม้และเมล็ดพันธุ์",
+  -- Fishing states
+  fish_casting = "กำลังเหวี่ยงเบ็ดลงน้ำ...",
+  fish_waiting = "รอปลากินเหยื่อ... สังเกตทุ่นสีทอง",
+  fish_bite = "ปลากินเบ็ดแล้ว! คลิกเพื่อดึงเบ็ดขึ้นมา",
+  fish_reeling = "กำลังดึงปลาขึ้นมา!",
+  bobber_bite = "ปลากินเบ็ดแล้ว! ดึงเลย",
+  -- Build errors
+  err_choose_piece = "เลือกชิ้นส่วนก่อสร้างก่อน",
+  err_wait_homestead = "กำลังเตรียมพื้นที่บ้าน...",
+  err_build_limit = "สิ่งปลูกสร้างเต็มแล้ว ลองรื้อเก็บบางชิ้นก่อนนะ",
+  err_aim_floor = "เล็งที่พื้นบ้านก่อน เพื่อต่อผนัง ประตู หรือหลังคา",
+  err_inward_floor = "ขยับเข้ามาด้านในขอบพื้นอีกนิด",
+  err_open_grass = "วางได้เฉพาะบนพื้นหญ้าโล่งเท่านั้น",
+  err_flatter_land = "หาพื้นดินที่เรียบกว่านี้อีกนิด",
+  err_valley = "กรุณาก่อสร้างภายในบริเวณหุบเขา",
+  err_reach_build = "เดินเข้ามาให้อยู่ในระยะ 24 ช่วงตัว",
+  err_landmarks = "เว้นพื้นที่รอบบ้านเดิม ทางเดิน และจุดสำคัญไว้ก่อนนะ",
+  err_crops_first = "เก็บเกี่ยวหรือรื้อต้นไม้ในแปลงนี้ก่อน",
+  err_chop_first = "ตัดต้นไม้ตรงจุดนี้ก่อนก่อสร้าง",
+  err_mine_first = "ขุดหินตรงจุดนี้ก่อนก่อสร้าง",
+  err_keep_sign = "เว้นพื้นที่รอบป้ายบอกทางไว้ก่อน",
+  err_open_land = "เลือกพื้นที่โล่งห่างจากสระและสวนเดิม",
+  err_farm_fence = "เว้นระยะห่างจากรั้วฟาร์มและกังหันลม",
+  err_clear_tree = "เว้นระยะห่างจากต้นไม้ใหญ่นี้",
+  err_roof_exists = "มีหลังคาวางอยู่ตรงนี้แล้ว",
+  err_occupied = "ตำแหน่งนี้มีของวางอยู่แล้ว",
+  err_step_clear = "ถอยออกจากตำแหน่งที่จะวางอีกนิดนะ",
+  err_aim_built = "เล็งที่สิ่งปลูกสร้างที่ต้องการรื้อเก็บ",
+  err_closer_recover = "เดินเข้ามาใกล้กว่านี้เพื่อรื้อเก็บ",
+  err_remove_upper = "รื้อผนัง หลังคา หรือของบนพื้นนี้ออกก่อนนะ",
+  err_occupied_seat = "มีคนกำลังนั่งอยู่ ลุกขึ้นก่อนค่อยรื้อเก็บนะ",
+  -- Gameplay toasts
+  msg_nothing_move = "ไม่มีของให้ย้ายแล้ว",
+  msg_shared = "ฝากเข้าคลังแล้ว • %s",
+  msg_took = "หยิบจากคลังแล้ว • %s",
+  msg_need_more = "ยังขาด %s อีก %d ชิ้น",
+  msg_crafted = "ประดิษฐ์สำเร็จ! ได้ %s ×%d",
+  msg_need_item = "ประดิษฐ์หรือเก็บของชิ้นนี้ก่อนนะ",
+  msg_out_of = "%s หมดแล้ว • เปิดกระเป๋าหรือประดิษฐ์เพิ่ม",
+  msg_placed = "วาง %s แล้ว • เหลืออีก %d ชิ้น",
+  msg_recovered = "รื้อเก็บคืนกระเป๋าแล้ว • %s",
+  msg_aim_reach = "เล็งเป้าหมายที่อยู่ในระยะก่อนนะ",
+  msg_guest_limit = "บ้านส่วนตัวนี้เต็มจำนวนผู้เล่นแล้ว",
+  msg_watered = "รดน้ำ %s แล้ว • กำลังเริ่มโต",
+  msg_harvested = "เก็บเกี่ยวแล้ว! +%d %s  +%d %s",
+  msg_water_first = "รดน้ำต้นอ่อนนี้ก่อนนะ",
+  msg_use_axe = "ต้นไม้โตเต็มที่แล้ว ใช้ขวานตัดได้เลย",
+  msg_use_sickle = "พืชสุกแล้ว ใช้เคียวเก็บเกี่ยวหรือกด E ได้เลย",
+  msg_still_growing = "กำลังเติบโต รออีกสักครู่นะ",
+  msg_plant_limit = "แปลงเต็มแล้ว เก็บเกี่ยวหรือรื้อต้นเก่าออกก่อนนะ",
+  msg_plant_spot = "เลือกจุดบนพื้นหญ้าโล่งใกล้ตัว หรือแปลงสวน",
+  msg_plant_space = "เว้นระยะห่างจากต้นข้างเคียงอีกนิดนะ",
+  msg_planted = "ปลูก %s แล้ว • รดน้ำด้วยบัวรดน้ำหรือกด E",
+  msg_aim_resource = "เล็งที่ต้นไม้ หิน หรือพืชที่ไฮไลต์ไว้",
+  msg_walk_closer = "เดินเข้าใกล้ฐานอีกนิดนะ",
+  msg_seed_recovered = "เก็บเมล็ดพันธุ์คืนกระเป๋าแล้ว",
+  msg_try_other = "ลองใช้ %s กับสิ่งนี้ดูนะ",
+  msg_wild_gathered = "+1 ดอกไม้  +2 %s  +1 เมล็ดข้าวสาลี",
+  msg_one_more_wood = "อีก 1 ครั้ง • ไม้ใกล้ล้มแล้ว!",
+  msg_one_more_stone = "อีก 1 ครั้ง • หินเริ่มร้าวแล้ว!",
+  msg_chopped = "ตัดไม้สำเร็จ! +24 ไม้  +2 %s",
+  msg_mined = "ขุดหินสำเร็จ! +14 หิน",
+  -- Fishing toasts
+  msg_fish_slipped = "ปลาว่ายหนีไปแล้ว เหวี่ยงเบ็ดใหม่ได้ทุกเมื่อนะ",
+  msg_fish_bite = "ปลากินเบ็ดแล้ว! คลิกเพื่อดึงขึ้นมาเลย",
+  msg_fish_full = "กระเป๋าเต็มแล้ว จึงปล่อยปลากลับลงน้ำ",
+  msg_fish_caught = "ตกได้ %s! • +1 ปลา",
+  msg_fish_wait = "รอทุ่นเปลี่ยนเป็นสีทองก่อนค่อยดึงนะ",
+  msg_fish_water = "เล็งผิวน้ำที่ทะเลสาบหรือสระบัว",
+  msg_fish_closer = "ขยับเข้าใกล้ริมน้ำอีกนิดนะ",
+  msg_fish_clear = "เลือกจุดเหวี่ยงเบ็ดริมฝั่งที่ไม่มีสิ่งกีดขวาง",
+  msg_fish_cast = "เหวี่ยงเบ็ดแล้ว! รอทุ่นส่องแสงสีทองนะ",
+  -- Animal prompts, reactions & toasts
+  prompt_open = "เปิด",
+  prompt_close = "ปิด",
+  prompt_share = "เปิดคลัง",
+  prompt_chest = "คลังของส่วนกลาง",
+  prompt_water = "รดน้ำ",
+  prompt_harvest = "เก็บเกี่ยว",
+  prompt_pet = "ลูบหัว",
+  prompt_follow = "เรียกตามมา",
+  prompt_stay = "ให้อยู่ตรงนี้",
+  prompt_feed = "ให้อาหาร",
+  prompt_read = "อ่านจดหมาย",
+  prompt_letter_obj = "จดหมายถึงเธอ",
+  react_yum = "อร่อยจัง! ♥",
+  react_cuddle = "ดีใจจัง ♥",
+  react_follow = "ไปด้วยกันนะ!",
+  react_stay = "พักตรงนี้นะ ♥",
+  msg_need_food = "ปลูกข้าวสาลีหรือฟักทองไว้ป้อน %s นะ",
+  msg_bag_full_animal = "กระเป๋าไม่มีที่ว่างสำหรับ %s",
+  msg_fed_animal = "%s กิน%sแล้ว • +%d %s%s",
+  msg_new_friend = " • ได้เพื่อนใหม่!",
+  msg_shelter_bonus = " • โบนัสเล้าไก่!",
+  msg_pet_cuddle = "%s อ้อนน่ารักจัง ลองให้อาหารเพื่อเป็นเพื่อนกันนะ!",
+  msg_pet_follow = "%s กำลังเดินตามมาแล้ว • กด Q เมื่ออยากให้พักอยู่กับที่",
+  msg_pet_stay = "%s จะพักอยู่แถวนี้",
+  msg_pet_busy = "%s กำลังเดินเล่นอยู่กับอีกคนนะ",
+  msg_pet_stopped = "%s หยุดพักรออยู่ข้างหลัง ลองเปิดประตูหรือเช็กทางเดินนะ",
+  -- Save / Journal statuses
+  save_opening = "กำลังเปิดบ้านของเรา...",
+  save_studio = "โหมด Studio • ไม่บันทึกถาวร",
+  save_busy = "บ้านกำลังใช้งานที่ห้องอื่น • ยังไม่บันทึก",
+  save_offline = "ออฟไลน์ • เซสชันนี้ไม่บันทึก",
+  save_failed = "โหลดข้อมูลไม่สำเร็จ • เซสชันนี้ไม่บันทึก",
+  save_autosave = "บ้านของเรา • บันทึกอัตโนมัติ",
+  save_saved = "บ้านของเรา • บันทึกแล้ว ✓",
+  save_retrying = "บันทึกไม่สำเร็จ • กำลังลองใหม่...",
+  save_lost = "สิทธิ์บันทึกหมดอายุ • เซสชันนี้ไม่บันทึก",
+  -- Letter & Guide
+  letter_header = "♥   สำ ห รั บ เ ธ อ   ♥",
+  letter_fold = "แตะเพื่อพับเก็บ",
+  guide_body = "ยินดีต้อนรับสู่ Our Little World บ้านน้อยของเรา\n\n"
+   .. "1. ตัดไม้และขุดหิน: เลือก ขวาน หรือ อีเต้อ แล้วคลิก 2 ครั้งที่ต้นไม้หรือก้อนหิน\n"
+   .. "2. ปลูกผักและดอกไม้: ใช้ เก็บเกี่ยว ตัดดอกไม้ป่าเก็บเมล็ด เปิด กระเป๋า เลือกเมล็ดปลูก แล้ว รดน้ำ\n"
+   .. "3. สร้างบ้านด้วยกัน: เปิด ประดิษฐ์ ทำ พื้นไม้โอ๊ค ผนัง ประตู และหลังคา (กด R หรือปุ่มหมุน)\n"
+   .. "4. แบ่งของในคลัง: เปิด คลังส่วนกลาง หรือหีบเก็บของ เพื่อฝากและหยิบของร่วมกัน\n"
+   .. "5. สัตว์เลี้ยงและตกปลา: กด F ป้อนข้าวสาลี/ฟักทอง กด Q ชวนเดินตาม และลองเหวี่ยงเบ็ดที่ทะเลสาบ\n\n"
+   .. "ใช้ รื้อเก็บ เพื่อเก็บสิ่งปลูกสร้างกลับกระเป๋า • กดปุ่มเครื่องมือซ้ำหรือ X เพื่อเก็บมือ\n"
+   .. "ปุ่มลัด:  1–6 เครื่องมือ   •   B กระเป๋า   •   C ประดิษฐ์   •   R หมุน   •   E โต้ตอบ",
+  -- World signs mapping (canonical English -> Thai)
+  signs = {
+   ["→  Lake    •    Woods  ↓"] = "→  ทะเลสาบ   •   ป่าสน  ↓",
+   ["←  Lake    •    Woods  ↑"] = "←  ทะเลสาบ   •   ป่าสน  ↑",
+   ["←  Sunset Hill"] = "←  เนินชมตะวัน",
+   ["→  Sunset Hill"] = "→  เนินชมตะวัน",
+   ["←  Woods    •    Fields  →"] = "←  ป่าสน   •   ทุ่งนา  →",
+   ["→  Woods    •    Fields  ←"] = "→  ป่าสน   •   ทุ่งนา  ←",
+   ["←  Orchard    •    Fields  →"] = "←  สวนผลไม้   •   ทุ่งนา  →",
+   ["→  Orchard    •    Fields  ←"] = "→  สวนผลไม้   •   ทุ่งนา  ←",
+   ["Windmill  ←"] = "กังหันลม  ←",
+   ["Windmill  →"] = "กังหันลม  →",
+   ["→  Sunset Hill    •    Meadow  ←"] = "→  เนินชมตะวัน   •   ทุ่งหญ้า  ←",
+   ["←  Sunset Hill    •    Meadow  →"] = "←  เนินชมตะวัน   •   ทุ่งหญ้า  →",
+   ["←  Bridge    •    Woods  →"] = "←  สะพานไม้   •   ป่าสน  →",
+   ["→  Bridge    •    Woods  ←"] = "→  สะพานไม้   •   ป่าสน  ←",
+  },
+ },
+ en = {
+  tab_bag = "Bag", tab_make = "Crafting", tab_share = "Shared Storage", tab_guide = "Guide",
+  btn_bag = "Bag", btn_make = "Craft", btn_rotate = "Rotate", btn_place = "Place", btn_cancel = "Put away",
+  btn_build = "Build", btn_plant = "Plant", btn_share = "Shared Storage",
+  btn_craft_one = "Craft 1", btn_craft_two = "Craft 2 seeds", btn_craft_locked = "Missing materials",
+  btn_give = "Store 1  →", btn_take = "←  Take 1",
+  cat_structure = "Home & Fences", cat_decor = "Decor & Meals", cat_seeds = "Seeds", cat_goods = "Supplies & Harvest",
+  bag_empty = "Your bag is empty.\nGather wood, stone or flowers around the valley.",
+  share_empty = "Nothing in your bag or shared storage yet.",
+  owned_pair = "Bag %d   •   Shared %d",
+  share_legend = "Both players share this chest • move one at a time",
+  recipe_output = "Result: %s ×%d",
+  recipe_ready = "✓ Ready to craft",
+  recipe_missing = "Need %d more %s",
+  badge_can_craft = "Ready",
+  holding_item = "Holding: %s (%d left)",
+  idle_kb = "1–6 Tools  •  B Bag  •  C Craft  •  Click any button below",
+  idle_touch = "Tap a tool below, or open Bag / Craft",
+  aim_ground = "Aim at the ground or a target",
+  place_ready = "Click to place %s  •  Press R to rotate",
+  place_ready_touch = "Tap a spot, then press Place",
+  move_closer = "Move a little closer",
+  still_growing = "%s • Growing (stage %d/4)",
+  need_water_hint = "%s • Water to grow (click or E)",
+  ripe_hint = "%s • Ripe! Click or press E to harvest",
+  try_tool = "Use %s here",
+  reclaim_hint = "Click to salvage • %s",
+  chop_hint = "Click to chop wood  •  Hit %d / 2",
+  mine_hint = "Click to mine stone  •  Hit %d / 2",
+  gather_hint = "Click to gather flowers and seeds",
+  fish_casting = "Casting line...",
+  fish_waiting = "Waiting for a bite... watch for gold",
+  fish_bite = "A bite! Click to reel in",
+  fish_reeling = "Reeling it in!",
+  bobber_bite = "Bite! Reel in",
+  err_choose_piece = "Choose a building piece",
+  err_wait_homestead = "Preparing the homestead...",
+  err_build_limit = "Build limit reached — salvage a piece to make room",
+  err_aim_floor = "Aim at a floor first",
+  err_inward_floor = "Move inward on the floor",
+  err_open_grass = "Build on open grass",
+  err_flatter_land = "Find flatter land",
+  err_valley = "Stay inside the valley",
+  err_reach_build = "Come within 24 studs",
+  err_landmarks = "Leave the landmarks and paths clear",
+  err_crops_first = "Harvest the crops here first",
+  err_chop_first = "Chop the tree first",
+  err_mine_first = "Mine the rock first",
+  err_keep_sign = "Keep the sign clear",
+  err_open_land = "Choose open land",
+  err_farm_fence = "Keep clear of the farm fence",
+  err_clear_tree = "Keep clear of this tree",
+  err_roof_exists = "A roof is already here",
+  err_occupied = "This spot is occupied",
+  err_step_clear = "Step clear before building",
+  err_aim_built = "Aim at a built item",
+  err_closer_recover = "Walk closer to salvage it",
+  err_remove_upper = "Salvage pieces on this floor first",
+  err_occupied_seat = "Someone is sitting here",
+  msg_nothing_move = "Nothing left to move",
+  msg_shared = "Stored in shared chest • %s",
+  msg_took = "Took from shared chest • %s",
+  msg_need_more = "Need %d more %s",
+  msg_crafted = "Crafted %s ×%d!",
+  msg_need_item = "Craft or collect this item first",
+  msg_out_of = "Out of %s • open Bag or Craft",
+  msg_placed = "Placed %s • %d left",
+  msg_recovered = "Salvaged • %s",
+  msg_aim_reach = "Aim at something in reach",
+  msg_guest_limit = "This private home has reached its guest limit",
+  msg_watered = "Watered %s • growing",
+  msg_harvested = "Harvested! +%d %s  +%d %s",
+  msg_water_first = "Water this plant first",
+  msg_use_axe = "Mature tree — use your Axe",
+  msg_use_sickle = "Ripe crop — use Gather or E",
+  msg_still_growing = "Still growing",
+  msg_plant_limit = "Plant limit reached — harvest or salvage one first",
+  msg_plant_spot = "Choose clear nearby grass or a garden bed",
+  msg_plant_space = "Leave more space between plants",
+  msg_planted = "Planted %s • water with Can or E",
+  msg_aim_resource = "Aim at a highlighted resource",
+  msg_walk_closer = "Walk closer to the base",
+  msg_seed_recovered = "Seed recovered",
+  msg_try_other = "Try using %s",
+  msg_wild_gathered = "+1 Flower  +2 %s  +1 Wheat seed",
+  msg_one_more_wood = "One more hit • almost felled!",
+  msg_one_more_stone = "One more hit • rock cracking!",
+  msg_chopped = "+24 Wood  +2 %s",
+  msg_mined = "+14 Stone",
+  msg_fish_slipped = "It slipped away. Cast again anytime.",
+  msg_fish_bite = "A bite! Click to reel in",
+  msg_fish_full = "Bag full — released fish back into water",
+  msg_fish_caught = "Caught %s! • +1 Fish",
+  msg_fish_wait = "Wait for the golden float before reeling",
+  msg_fish_water = "Aim at Minnow Lake or the lily pond",
+  msg_fish_closer = "Move a little closer to the water",
+  msg_fish_clear = "Cast from a clear spot along the shore",
+  msg_fish_cast = "Line out! Watch for a golden float",
+  prompt_open = "Open", prompt_close = "Close", prompt_share = "Open", prompt_chest = "Shared Storage",
+  prompt_water = "Water", prompt_harvest = "Harvest", prompt_pet = "Pet",
+  prompt_follow = "Follow me", prompt_stay = "Stay here", prompt_feed = "Feed",
+  prompt_read = "Read", prompt_letter_obj = "For you",
+  react_yum = "Yum! ♥", react_cuddle = "Happy! ♥", react_follow = "Let's go!", react_stay = "Home ♥",
+  msg_need_food = "Grow wheat or pumpkin to feed %s",
+  msg_bag_full_animal = "Make room for %s in your bag",
+  msg_fed_animal = "%s ate %s • +%d %s%s",
+  msg_new_friend = " • New friend!",
+  msg_shelter_bonus = " • Hen house bonus!",
+  msg_pet_cuddle = "%s leans in for a cuddle. Feed to make friends!",
+  msg_pet_follow = "%s is following you. Press Q to settle.",
+  msg_pet_stay = "%s will stay nearby",
+  msg_pet_busy = "%s is out with a friend",
+  msg_pet_stopped = "%s stopped to rest. Check the path and gate.",
+  save_opening = "Opening home...",
+  save_studio = "Studio • session only",
+  save_busy = "Home busy • unsaved session",
+  save_offline = "Offline • unsaved session",
+  save_failed = "Restore failed • unsaved session",
+  save_autosave = "Home • autosave on",
+  save_saved = "Home • saved ✓",
+  save_retrying = "Save failed • retrying...",
+  save_lost = "Lease lost • unsaved session",
+  letter_header = "♥   F O R   Y O U   ♥",
+  letter_fold = "Tap to fold",
+  guide_body = "Welcome to Our Little World\n\n"
+   .. "1. Gather: Equip Axe or Pickaxe and click twice on trees or rocks.\n"
+   .. "2. Farm: Cut wildflowers for seeds, plant from Bag, water and harvest.\n"
+   .. "3. Build: Open Craft for floors, walls, doors and roofs (R to rotate).\n"
+   .. "4. Share: Use Shared Storage or a placed chest to pass items together.\n"
+   .. "5. Friends & Fishing: Press F to feed, Q to follow/stay, and cast at the lake.\n\n"
+   .. "Use Salvage to reclaim builds. Tap a tool twice or press X to put it away.\n"
+   .. "Keys:  1–6 Tools   •   B Bag   •   C Craft   •   R Rotate   •   E Interact",
+  signs = {},
+ },
+}
+
+function Locale.setLang(code)
+ if names[code] then Locale.lang = code end
+end
+
+function Locale.name(id, lang)
+ local l = lang or Locale.lang
+ local tableL = names[l] or names.th
+ return tableL[id] or names.en[id] or tostring(id)
+end
+
+function Locale.tip(id, lang)
+ local l = lang or Locale.lang
+ local tableL = tips[l] or tips.th
+ if tableL[id] then return tableL[id] end
+ if type(id) == "string" and id:sub(-4) == "Seed" then return tableL.Seed end
+ return tips.en[id] or ""
+end
+
+function Locale.t(key, ...)
+ local l = Locale.lang
+ local tableL = strings[l] or strings.th
+ local raw = tableL[key] or strings.en[key] or key
+ if select("#", ...) > 0 then
+  local ok, formatted = pcall(string.format, raw, ...)
+  if ok then return formatted end
+ end
+ return raw
+end
+
+function Locale.signText(canonicalEn, lang)
+ local l = lang or Locale.lang
+ if l == "en" then return canonicalEn end
+ local map = strings[l] and strings[l].signs
+ return (map and map[canonicalEn]) or canonicalEn
+end
+
+-- Helper to translate a known English sign or return original if already canonical
+function Locale.canonicalSign(text)
+ for enText, thText in strings.th.signs do
+  if text == enText or text == thText then return enText end
+ end
+ return text
+end
+
+return Locale

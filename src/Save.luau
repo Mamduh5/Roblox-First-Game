@@ -1,12 +1,19 @@
 -- One private homestead. Studio never creates or contacts a production data store.
+-- Preserves V0.3 DataStore OLW_Homestead_03, key OurHome, version 1 and lease/revision contract.
 local Save={}
 local Run=game:GetService("RunService")
 local Http=game:GetService("HttpService")
+local Locale=require(game.ReplicatedStorage:WaitForChild("Locale"))
 local key="OurHome"
 local function valid(row)
  return type(row)=="table" and row.version==1 and type(row.world)=="table"
   and type(row.owner)=="string" and type(row.untilTime)=="number"
   and type(row.rev)=="number" and row.rev>=0 and row.rev%1==0
+end
+
+local function setJournal(statusKey)
+ workspace:SetAttribute("JournalKey", statusKey)
+ workspace:SetAttribute("Journal", Locale.t(statusKey))
 end
 
 -- Injectable store for an isolated Studio fixture. A lease prevents split servers
@@ -39,7 +46,7 @@ end
 
 function Save.open(snapshot,restore)
  if Run:IsStudio() or game.GameId~=10794421550 or game.PlaceId~=79412586069118 then
-  workspace:SetAttribute("Journal","Studio · session only")
+  setJournal("save_studio")
   return
  end
  local ok,data,write=pcall(function()
@@ -47,18 +54,18 @@ function Save.open(snapshot,restore)
   return Save.acquire(db,game.JobId)
  end)
  if not ok or not write then
-  workspace:SetAttribute("Journal",ok and "Home busy · unsaved session" or "Offline · unsaved session")
+  setJournal(ok and "save_busy" or "save_offline")
   return
  end
  if next(data) then
   local read,accepted=pcall(restore,data)
   if not read or not accepted then
    warn("Homestead rejected. Original save retained.",accepted)
-   workspace:SetAttribute("Journal","Restore failed · unsaved session")
+   setJournal("save_failed")
    return
   end
  end
- workspace:SetAttribute("Journal","Home · autosave on")
+ setJournal("save_autosave")
  local closing,busy,lost=false,false,false
  local function save(release)
   if lost or busy then return end
@@ -66,8 +73,7 @@ function Save.open(snapshot,restore)
   local success,wrote=pcall(function() return write(snapshot(),release) end)
   busy=false
   if success and not wrote then lost=true end
-  workspace:SetAttribute("Journal",lost and "Lease lost · unsaved session" or
-   (success and "Home · saved" or "Save failed · retrying"))
+  setJournal(lost and "save_lost" or (success and "save_saved" or "save_retrying"))
  end
  game:BindToClose(function()
   closing=true

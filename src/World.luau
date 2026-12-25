@@ -1,6 +1,8 @@
+-- Homestead server coordinator. Preserves V0.3 networking, attributes and snapshot contracts.
 local World={}
 local players=game.Players
 local rs=game.ReplicatedStorage
+local Locale=require(rs:WaitForChild("Locale"))
 local book=require(rs.Book)
 local Build=require(rs.Build)
 local Tools=require(script.Parent.Tools)
@@ -13,16 +15,19 @@ local chest=Instance.new("Folder")
 chest.Name="Chest"
 local last={}
 local online=false
+
 local function ready(p)
  return online and p.Parent==players and p:GetAttribute("Ready")==true
 end
 local function allow(p)
  local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not ready(p) or not h or h.Health<=0 or os.clock()-(last[p] or -1)<.16 then return false end
+ if not ready(p) or not h or h.Health<=0 or os.clock()-(last[p] or -1)<.14 then return false end
  last[p]=os.clock()
  return true
 end
-local function tell(p,msg) event:FireClient(p,msg) end
+local function tell(p,msg,fx)
+ if fx then event:FireClient(p,msg,fx) else event:FireClient(p,msg) end
+end
 local function bag(p) return bags[tostring(p.UserId)] end
 local function change(p,id,delta)
  local b=p and bag(p) or shared
@@ -42,11 +47,11 @@ end
 local function transfer(p,id,deposit)
  local from=deposit and bag(p) or shared
  local to=deposit and shared or bag(p)
- if (from[id] or 0)<1 or (to[id] or 0)>=1000000 then return tell(p,"Nothing to move") end
+ if (from[id] or 0)<1 or (to[id] or 0)>=1000000 then return tell(p,Locale.t("msg_nothing_move"),{kind="warn"}) end
  local d=deposit and -1 or 1
  change(p,id,d)
  change(nil,id,-d)
- tell(p,(deposit and "Shared  •  " or "Took  •  ")..book.label(id))
+ tell(p,Locale.t(deposit and "msg_shared" or "msg_took", book.label(id)),{kind="share"})
 end
 local function craft(p,id)
  local recipe=book.recipes[id]
@@ -54,12 +59,16 @@ local function craft(p,id)
  local b=bag(p)
  if (b[id] or 0)>=999999 then return end
  for item,n in recipe do
-  if (b[item] or 0)<n then return tell(p,"Need "..(n-(b[item] or 0)).." more "..item) end
+  if (b[item] or 0)<n then
+   return tell(p,Locale.t("msg_need_more", book.label(item), n-(b[item] or 0)),{kind="warn"})
+  end
  end
  for item,n in recipe do take(p,item,n) end
  local amount=table.find(book.seeds,id) and 2 or 1
  give(p,id,amount)
- tell(p,"Made "..amount.."  •  "..book.label(id))
+ tell(p,Locale.t("msg_crafted", book.label(id), amount),{
+  kind="craft", item=id, gain="+"..amount.." "..book.label(id)
+ })
 end
 local function act(p,verb,id,point,target,turn)
  if type(verb)~="string" or type(id)~="string" or #id>24 or not allow(p) then return end
@@ -67,7 +76,7 @@ local function act(p,verb,id,point,target,turn)
   if id=="" then return equip(p,nil) end
   if table.find(book.tools,id) or ((Build.items[id] or table.find(book.seeds,id)) and (bag(p)[id] or 0)>0) then
    equip(p,id)
-  else tell(p,"Craft or collect this item first") end
+  else tell(p,Locale.t("msg_need_item"),{kind="warn"}) end
   return
  elseif verb=="Craft" then return craft(p,id)
  elseif verb=="Give" or verb=="Take" then
@@ -77,34 +86,55 @@ local function act(p,verb,id,point,target,turn)
  if verb~="Use" or id~=p:GetAttribute("Equipped") or typeof(point)~="Vector3" or not (point.Magnitude<400) then return end
  if id=="Rod" then return Life.cast(p,point) end
  if Build.items[id] or table.find(book.seeds,id) then
-  if (bag(p)[id] or 0)<1 then return tell(p,"Out of "..book.label(id).."  •  open your bag") end
+  if (bag(p)[id] or 0)<1 then return tell(p,Locale.t("msg_out_of", book.label(id)),{kind="warn"}) end
   if Build.items[id] then
    if type(turn)~="number" or turn%1~=0 or turn<0 or turn>3 then return end
    local placed,reason=Build.place(p,id,point,turn)
-   if not placed then return tell(p,reason or "Find level open land") end
+   if not placed then return tell(p,reason or Locale.t("err_open_grass"),{kind="warn"}) end
    take(p,id,1)
-   tell(p,"Placed "..book.label(id).."  •  "..bag(p)[id].." left")
+   tell(p,Locale.t("msg_placed", book.label(id), bag(p)[id]),{kind="build"})
   else Fields.plant(p,id,point) end
   if bag(p)[id]==0 then equip(p,nil) end
   return
  end
- if typeof(target)~="Instance" or not target:IsA("Model") or not target:IsDescendantOf(workspace) then return tell(p,"Aim at something in reach") end
+ if typeof(target)~="Instance" or not target:IsA("Model") or not target:IsDescendantOf(workspace) then
+  return tell(p,Locale.t("msg_aim_reach"),{kind="warn"})
+ end
  if id=="Hammer" and target:IsDescendantOf(workspace.Homestead) then
   local where=target:GetPivot().Position
   local item,reason=Build.remove(p,target)
   if item then
-   Tools.hit(p,where,Color3.fromHex("ffd693"))
+   Tools.hit(p,where,Color3.fromHex("ffd693"),"build")
    give(p,item,1)
-   tell(p,"Recovered  •  "..book.label(item))
-  else tell(p,reason or "Remove the upper pieces first") end
+   tell(p,Locale.t("msg_recovered", book.label(item)),{kind="salvage", gain="+1 "..book.label(item)})
+  else tell(p,reason or Locale.t("err_remove_upper"),{kind="warn"}) end
   return
  end
  Fields.use(p,target,id)
 end
 
+-- Localize static world signs and the hill letter prompt to default Thai
+local function localizeWorldProps()
+ local waymarks = workspace:FindFirstChild("Waymarks")
+ if waymarks then
+  for _,d in waymarks:GetDescendants() do
+   if d:IsA("TextLabel") then
+    local canonical = d:GetAttribute("CanonicalText") or Locale.canonicalSign(d.Text)
+    d:SetAttribute("CanonicalText", canonical)
+    d.Font = Enum.Font.BuilderSansBold
+    d.Text = Locale.signText(canonical, "th")
+   end
+  end
+ end
+ local lastLight = workspace:FindFirstChild("Last Light")
+ local readPrompt = lastLight and lastLight:FindFirstChild("ReadLetter", true)
+ if readPrompt and readPrompt:IsA("ProximityPrompt") then
+  readPrompt.ActionText = Locale.t("prompt_read")
+  readPrompt.ObjectText = Locale.t("prompt_letter_obj")
+ end
+end
+
 function World.snapshot()
- -- Freeze counts before UpdateAsync yields. A later transfer or salvage
- -- must never change the inventory paired with this set of buildings.
  local inventory={}
  for user,items in bags do inventory[user]=table.clone(items) end
  return {bags=inventory,chest=table.clone(shared),plants=Fields.save(),build=Build.save(),animals=Life.save()}
@@ -134,20 +164,32 @@ local function join(p)
  if not bags[key] then
   local count=0
   for _ in bags do count+=1 end
-  if count>=64 then return tell(p,"This private home has reached its guest limit") end
+  if count>=64 then return tell(p,Locale.t("msg_guest_limit")) end
   bags[key]=table.clone(book.starter)
  end
  for id,n in bags[key] do p:SetAttribute(id,n) end
  p.CharacterAdded:Connect(function() p:SetAttribute("Equipped",nil) end)
  p:SetAttribute("Ready",true)
 end
+
 function World.start()
- workspace:SetAttribute("Journal","Opening home…")
+ workspace:SetAttribute("JournalKey","save_opening")
+ workspace:SetAttribute("Journal",Locale.t("save_opening"))
+ if not workspace:FindFirstChild("Effects") then
+  local fx=Instance.new("Folder")
+  fx.Name="Effects"
+  fx.Parent=workspace
+ end
+ localizeWorldProps()
  local icons=Tools.icons()
  icons.Name="Icons"
  icons.Parent=rs
- local api={give=give,take=take,tell=tell,ready=ready,allow=allow,hit=Tools.hit}
- Build.init(function(p) if ready(p) then event:FireClient(p,"OpenChest") end end,Fields.hide)
+ local api={
+  give=give, take=take, tell=tell, ready=ready, allow=allow,
+  hit=Tools.hit, burst=Tools.burst, ripple=Tools.ripple,
+  hearts=Tools.hearts, playAt=Tools.playAt, SFX=Tools.SFX,
+ }
+ Build.init(function(p) if ready(p) then event:FireClient(p,"OpenChest") end end, Fields.hide, api)
  Fields.start(api)
  Life.start(api)
  Save.open(World.snapshot,restore)
@@ -159,4 +201,5 @@ function World.start()
  for _,p in players:GetPlayers() do join(p) end
  event.OnServerEvent:Connect(act)
 end
+
 return World

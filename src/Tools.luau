@@ -1,4 +1,5 @@
--- Cosmetic equipment only. The homestead server decides which actions succeed.
+-- Cosmetic equipment, audio feedback and shared tactile world effects.
+-- The homestead server decides which actions succeed.
 -- The same silhouettes double as hotbar models. Local +Y runs up the shaft,
 -- -Z faces the work, and the handle origin is the center of the right palm.
 local Tools = {}
@@ -12,15 +13,38 @@ local oak, grip, brass = "b87541", "683e32", "ffbd57"
 local iron, steel, edge = "354357", "7397aa", "dbf9f2"
 local jade, cream, red = "24988c", "ffe8b5", "e06242"
 local metal = Enum.Material.Metal
-local specs = {
-	-- Handle length, resting angle, sound file from Roblox's built-in library, speed
-	Axe = {1.92, -25, "action_jump_land.mp3", .78},
-	Pick = {1.86, -22, "action_jump_land.mp3", 1.46},
-	Hammer = {1.42, -25, "action_jump_land.mp3", 1.08},
-	Sickle = {.83, -34, "action_jump.mp3", 1.45},
-	Can = {0, -3, "impact_water.mp3", 1.6},
-	Rod = {3.65, -47, "impact_water.mp3", 1.13},
+
+-- Official free ProSoundEffects + Roblox built-in sounds
+Tools.SFX = {
+	woodChop = "rbxassetid://9120893061",
+	woodDrop = "rbxassetid://9120842734",
+	rockHit = "rbxassetid://9118622414",
+	waterSplash = "rbxassetid://9117940486",
+	woodLatch = "rbxassetid://9120844977",
+	builtinJump = "rbxasset://sounds/action_jump.mp3",
+	builtinLand = "rbxasset://sounds/action_jump_land.mp3",
+	builtinWater = "rbxasset://sounds/impact_water.mp3",
 }
+
+local specs = {
+	-- Handle length, resting angle, audio asset, playback speed, volume
+	Axe = {1.92, -25, Tools.SFX.woodChop, .88, .58},
+	Pick = {1.86, -22, Tools.SFX.rockHit, 1.08, .55},
+	Hammer = {1.42, -25, Tools.SFX.woodChop, 1.18, .48},
+	Sickle = {.83, -34, Tools.SFX.builtinJump, 1.62, .34},
+	Can = {0, -3, Tools.SFX.builtinWater, 1.48, .32},
+	Rod = {3.65, -47, Tools.SFX.builtinWater, 1.15, .30},
+}
+
+local function fxFolder()
+	local f = workspace:FindFirstChild("Effects")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "Effects"
+		f.Parent = workspace
+	end
+	return f
+end
 
 local function modelFor(id)
 	local model = Instance.new("Model")
@@ -69,7 +93,6 @@ local function modelFor(id)
 	local tip = V(0,height,0)
 	if id == "Axe" then
 		part(V(.34,.45,.58),C(0,1.68,.015),iron,metal)
-		-- A flared bit with a contrasting polished bevel.
 		part(V(.24,.49,.46),C(0,1.66,-.37)*tilt(-7),steel,metal)
 		part(V(.185,.68,.32),C(0,1.59,-.66)*tilt(-9),steel,metal)
 		part(V(.14,.81,.15),C(0,1.57,-.865)*tilt(-9),edge,metal)
@@ -152,32 +175,53 @@ function Tools.icons()
 	return folder
 end
 
-local function addFeedback(handle, id)
-	local spec = specs[id]
+local function wireAudio(parent, asset, speed, volume, range)
 	local audio = Instance.new("AudioPlayer")
 	audio.Name = "Impact"
-	audio.Asset = "rbxasset://sounds/"..spec[3]
-	audio.PlaybackSpeed = spec[4]
-	audio.Volume = if id == "Rod" or id == "Can" then .17 else .48
-	audio.Parent = handle
+	audio.Asset = asset
+	audio.PlaybackSpeed = speed or 1
+	audio.Volume = volume or .45
+	audio.Parent = parent
 	local speaker = Instance.new("AudioEmitter")
-	speaker:SetDistanceAttenuation({[0]=1,[13]=1,[38]=0})
-	speaker.Parent = handle
+	speaker:SetDistanceAttenuation({[0]=1, [14]=1, [range or 42]=0})
+	speaker.Parent = parent
 	local wire = Instance.new("Wire")
 	wire.SourceInstance = audio
 	wire.TargetInstance = speaker
 	wire.Parent = speaker
+	return audio
+end
+
+local function addFeedback(handle, id)
+	local spec = specs[id]
+	wireAudio(handle, spec[3], spec[4], spec[5], 40)
 	if id == "Rod" or id == "Can" then return end
 	local inner = Instance.new("Attachment")
-	inner.Position = handle.Tip.Position * .68
+	inner.Position = handle.Tip.Position * .64
 	inner.Parent = handle
 	local trail = Instance.new("Trail")
 	trail.Attachment0, trail.Attachment1 = handle.Tip, inner
-	trail.Color = ColorSequence.new(Color3.fromHex(cream))
-	trail.Transparency = NumberSequence.new(.5,1)
-	trail.Lifetime = .13
+	trail.Color = ColorSequence.new(Color3.fromHex(cream), Color3.fromHex(brass))
+	trail.Transparency = NumberSequence.new(.32, 1)
+	trail.Lifetime = .14
 	trail.Enabled = false
 	trail.Parent = handle
+end
+
+-- Play a one-shot 3D sound at a world position (e.g., build thud, tree fall, door latch)
+function Tools.playAt(pos, asset, speed, volume, duration)
+	if typeof(pos) ~= "Vector3" then return end
+	local host = Instance.new("Part")
+	host.Name = "SfxHost"
+	host.Anchored = true
+	host.CanCollide, host.CanQuery, host.CanTouch = false, false, false
+	host.Transparency = 1
+	host.Size = V(.2,.2,.2)
+	host.Position = pos
+	host.Parent = fxFolder()
+	local audio = wireAudio(host, asset, speed or 1, volume or .45, 48)
+	audio:Play()
+	Debris:AddItem(host, duration or 2.4)
 end
 
 local rest = C(1.34,-.1,-1.17) * tilt(62)
@@ -206,8 +250,6 @@ function Tools.equip(player, id)
 	model:SetAttribute("Kind",id)
 	local handle = model.Handle
 	local upper = char:FindFirstChild("RightUpperArm")
-	-- R15 uses native IK so the tool stays in the palm while the avatar
-	-- walks. R6 simply rotates the equipment weld, never avatar joints.
 	local gripCF = if upper then tilt(specs[id][2]-62) else C(0,-.94,0)*tilt(specs[id][2])
 	model:PivotTo(hand.CFrame*gripCF)
 	for _, part in model:GetChildren() do
@@ -239,35 +281,137 @@ function Tools.equip(player, id)
 		ik.Type = Enum.IKControlType.Transform
 		ik.ChainRoot, ik.EndEffector = upper, hand
 		ik.Target, ik.Pole = pose, pole
-		ik.SmoothTime = .035
+		ik.SmoothTime = .03
 		ik.Parent = hum
 	end
 	return model
 end
 
-local function ease(object, seconds, goals)
-	TweenService:Create(object, TweenInfo.new(seconds,Enum.EasingStyle.Quad), goals):Play()
+local function ease(object, seconds, goals, style, dir)
+	TweenService:Create(object, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goals):Play()
 end
 
-local function chips(point, color, wet)
-	for i=1,6 do
-		local a = i * math.pi / 3
+-- Expanding flat ring (water ripple or placement dust ring)
+function Tools.ripple(point, color, maxRadius, duration)
+	if typeof(point) ~= "Vector3" then return end
+	local ring = Instance.new("Part")
+	ring.Name = "Ripple"
+	ring.Anchored = true
+	ring.CanCollide, ring.CanQuery, ring.CanTouch = false, false, false
+	ring.CastShadow = false
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Material = Enum.Material.Neon
+	ring.Color = color or Color3.fromHex("d8fbff")
+	ring.Transparency = .35
+	ring.Size = V(.06, .7, .7)
+	ring.CFrame = C(point + Vector3.yAxis * .06) * CFrame.Angles(0, 0, math.pi / 2)
+	ring.Parent = fxFolder()
+	local r = maxRadius or 3.6
+	ease(ring, duration or .52, {Size = V(.04, r, r), Transparency = 1})
+	Debris:AddItem(ring, (duration or .52) + .06)
+end
+
+-- Richer burst flecks with wood/stone/water/sparkle/dust variants
+function Tools.burst(point, color, kind, count)
+	if typeof(point) ~= "Vector3" then return end
+	local n = count or 8
+	local wet = kind == "water" or kind == "splash"
+	local leaf = kind == "leaf" or kind == "harvest"
+	local stone = kind == "stone"
+	local sparkle = kind == "sparkle" or kind == "build"
+	local folder = fxFolder()
+	for i = 1, n do
+		local a = (i / n) * math.pi * 2 + (math.random() - .5) * .35
 		local chip = Instance.new("Part")
 		chip.Name = "Fleck"
 		chip.Anchored = true
 		chip.CanCollide, chip.CanQuery, chip.CanTouch = false, false, false
-		chip.Size = if wet then V(.12,.22,.12) else V(.12,.12,.31)
-		if wet then chip.Shape = Enum.PartType.Ball end
-		chip.Color = color:Lerp(Color3.new(1,1,1),.12*(i%3))
-		chip.CFrame = C(point)*CFrame.Angles(0,a,0)
-		chip.Parent = workspace
-		local endCF = chip.CFrame*C(0,.6+.38*(i%3),1.2)*tilt(i*70)
-		ease(chip,.34,{CFrame=endCF,Transparency=1})
-		Debris:AddItem(chip,.4)
+		chip.CastShadow = false
+		if wet then
+			chip.Shape = Enum.PartType.Ball
+			chip.Size = V(.16, .22, .16)
+			chip.Material = Enum.Material.Neon
+			chip.Transparency = .15
+		elseif leaf then
+			chip.Size = V(.26, .06, .34)
+			chip.Material = Enum.Material.SmoothPlastic
+		elseif stone then
+			chip.Size = V(.22, .20, .24) * (.75 + math.random() * .55)
+			chip.Material = Enum.Material.Slate
+		elseif sparkle then
+			chip.Shape = Enum.PartType.Ball
+			chip.Size = V(.18, .18, .18)
+			chip.Material = Enum.Material.Neon
+		else
+			chip.Size = V(.14, .12, .36)
+			chip.Material = Enum.Material.Wood
+		end
+		chip.Color = (color or Color3.fromHex(cream)):Lerp(Color3.new(1,1,1), .14 * (i % 3))
+		chip.CFrame = C(point) * CFrame.Angles(0, a, 0)
+		chip.Parent = folder
+		local dist = if leaf then 1.8 + math.random() * 1.4 elseif sparkle then 1.3 + math.random() * 1.1 else 1.25 + math.random() * 1.1
+		local lift = if wet then 1.1 + math.random() * .7 elseif leaf then 1.4 + math.random() * .9 else .75 + math.random() * .85
+		local endCF = chip.CFrame * C(0, lift, dist) * tilt(i * 65)
+		local dur = if leaf then .52 elseif sparkle then .46 else .38
+		ease(chip, dur, {CFrame = endCF, Transparency = 1, Size = chip.Size * .4})
+		Debris:AddItem(chip, dur + .08)
+	end
+	if stone then
+		-- Bright metallic sparks on pickaxe strike
+		for i = 1, 3 do
+			local sp = Instance.new("Part")
+			sp.Name = "Spark"
+			sp.Anchored = true
+			sp.CanCollide, sp.CanQuery, sp.CanTouch = false, false, false
+			sp.Material = Enum.Material.Neon
+			sp.Color = Color3.fromHex("fff09e")
+			sp.Size = V(.08, .08, .28)
+			sp.CFrame = C(point) * CFrame.Angles(0, math.random() * 6.28, 0)
+			sp.Parent = folder
+			ease(sp, .24, {CFrame = sp.CFrame * C(0, .9 + math.random() * .5, 1.4), Transparency = 1})
+			Debris:AddItem(sp, .3)
+		end
+	elseif wet then
+		Tools.ripple(point, color or Color3.fromHex("9ef3ff"), kind == "splash" and 4.4 or 2.8, .48)
 	end
 end
 
-function Tools.hit(player, point, color)
+-- Floating hearts burst above friendly animals
+function Tools.hearts(point, count)
+	if typeof(point) ~= "Vector3" then return end
+	local folder = fxFolder()
+	for i = 1, (count or 4) do
+		local host = Instance.new("Part")
+		host.Name = "HeartFX"
+		host.Anchored = true
+		host.CanCollide, host.CanQuery, host.CanTouch = false, false, false
+		host.Transparency = 1
+		host.Size = V(.2,.2,.2)
+		local ox = (math.random() - .5) * 1.8
+		local oz = (math.random() - .5) * 1.8
+		host.Position = point + V(ox, 1.4 + i * .22, oz)
+		host.Parent = folder
+		local gui = Instance.new("BillboardGui")
+		gui.Size = UDim2.fromOffset(34, 34)
+		gui.AlwaysOnTop = true
+		gui.MaxDistance = 55
+		gui.Parent = host
+		local lbl = Instance.new("TextLabel")
+		lbl.BackgroundTransparency = 1
+		lbl.Size = UDim2.fromScale(1, 1)
+		lbl.Font = Enum.Font.BuilderSansBold
+		lbl.TextSize = 24
+		lbl.Text = "♥"
+		lbl.TextColor3 = Color3.fromHex(i % 2 == 0 and "ff7a96" or "ffb3c6")
+		lbl.TextStrokeTransparency = .35
+		lbl.Parent = gui
+		ease(host, .95, {Position = host.Position + V(ox * .4, 2.5, oz * .4)})
+		ease(lbl, .95, {TextTransparency = 1, TextStrokeTransparency = 1})
+		Debris:AddItem(host, 1.05)
+	end
+end
+
+function Tools.hit(player, point, color, fxKind)
 	local char = player.Character
 	local tool = char and char:FindFirstChild("HandTool")
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -290,26 +434,54 @@ function Tools.hit(player, point, color)
 			ease(handle.Palm,seconds,{C0=C(0,-.94,0)*tilt(specs[id][2]+angle)})
 		end
 	end
-	move(.085,C(1.45,.75,-1.04),if can or reeling then 6 else 44)
-	task.delay(.085,function()
+	-- Snappier anticipation & follow-through
+	move(.06, C(1.46,.78,-1.02), if can or reeling then 8 else 48)
+	task.delay(.06, function()
 		if not active() then return end
 		if trail then trail.Enabled = true end
 		if reeling then
-			move(.15,C(1.1,.55,-1.05),55)
+			move(.12, C(1.06,.62,-1.02), 58)
 		elseif id == "Sickle" then
-			move(.14,C(.59,-.38,-1.24),-37)
+			move(.11, C(.52,-.36,-1.28), -40)
 		else
-			move(.13,C(1.26,-.29,-1.53),if can then -35 elseif rod then -25 else -60)
+			move(.10, C(1.24,-.32,-1.56), if can then -38 elseif rod then -28 else -64)
 		end
 	end)
-	task.delay(.2,function()
+	task.delay(.145, function()
 		if not active() then return end
 		if trail then trail.Enabled = false end
-		handle.Impact:Play()
-		if typeof(point) == "Vector3" then chips(point,color or Color3.fromHex(cream),rod or can) end
+		local impact = handle:FindFirstChild("Impact")
+		if impact then
+			impact.PlaybackSpeed = specs[id][4] * (.94 + math.random() * .12)
+			impact:Play()
+		end
+		if typeof(point) == "Vector3" then
+			local kind = fxKind or (if can then "water" elseif rod then "splash" elseif id == "Pick" then "stone" elseif id == "Sickle" then "harvest" else "wood")
+			Tools.burst(point, color or Color3.fromHex(cream), kind, can and 9 or 8)
+		end
+		-- Extra water stream droplets from watering can spout
+		if can and typeof(point) == "Vector3" and handle:FindFirstChild("Tip") then
+			local spout = handle.Tip.WorldPosition
+			local folder = fxFolder()
+			for i = 1, 6 do
+				local drop = Instance.new("Part")
+				drop.Name = "WaterDrop"
+				drop.Anchored = true
+				drop.CanCollide, drop.CanQuery, drop.CanTouch = false, false, false
+				drop.Shape = Enum.PartType.Ball
+				drop.Material = Enum.Material.Neon
+				drop.Color = Color3.fromHex("88e5ff")
+				drop.Transparency = .15
+				drop.Size = V(.14, .18, .14)
+				drop.Position = spout + V((math.random()-.5)*.2, 0, (math.random()-.5)*.2)
+				drop.Parent = folder
+				ease(drop, .28 + i * .03, {Position = point + V((math.random()-.5)*.7, .05, (math.random()-.5)*.7), Transparency = 1})
+				Debris:AddItem(drop, .46)
+			end
+		end
 	end)
-	task.delay(if can or reeling then .46 else .24,function()
-		if active() then move(.18,C(rest.Position),0) end
+	task.delay(if can or reeling then .40 else .21, function()
+		if active() then move(.16, C(rest.Position), 0) end
 	end)
 end
 

@@ -1,7 +1,10 @@
 -- Shared snap rules and artwork. Only the server commits plans, and never trusts a client plan.
+-- Preserves V0.3 Build.save() / Build.restore() schema and geometry contracts.
 local Build = {}
 local Run = game:GetService("RunService")
 local Tween = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local Locale = require(script.Parent:WaitForChild("Locale"))
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local wood, stone = Enum.Material.Wood, Enum.Material.Slate
 local halfTurn = math.pi / 2
@@ -20,7 +23,8 @@ local sizes = {
 }
 Build.items = {}
 for id in sizes do Build.items[id] = true end
-local onChest, hideWild
+local onChest, hideWild, fxApi
+
 local function live(player, pos, range)
  local char = player.Character
  local h = char and char:FindFirstChildOfClass("Humanoid")
@@ -77,36 +81,38 @@ local function blocked(plan, restoring)
  local x,z,w,d = plan.x,plan.z,plan.w,plan.d
  for _,rect in reserves do
   if math.abs(x-rect[1])<rect[3]+w and math.abs(z-rect[2])<rect[4]+d then
-   return "Leave the landmarks and paths clear"
+   return Locale.t("err_landmarks")
   end
  end
+ local exclude = {workspace.Terrain,workspace.Baseplate,workspace.Homestead,workspace.Friends}
+ local effects = workspace:FindFirstChild("Effects")
+ if effects then table.insert(exclude, effects) end
  local filter = OverlapParams.new()
  filter.FilterType = Enum.RaycastFilterType.Exclude
- filter.FilterDescendantsInstances = {workspace.Terrain,workspace.Baseplate,workspace.Homestead,workspace.Friends}
+ filter.FilterDescendantsInstances = exclude
  local box = C(x,plan.cf.Y+2,z)
  for _,part in workspace:GetPartBoundsInBox(box,V(w*2,7,d*2),filter) do
   local a = part
   while a.Parent and a.Parent~=workspace and not a:GetAttribute("Resource") do a=a.Parent end
   local resource = a:GetAttribute("Resource")
-  if a:IsDescendantOf(workspace.Growing) or a==workspace.Growing then return "Harvest the crops here first"
+  if a:IsDescendantOf(workspace.Growing) or a==workspace.Growing then return Locale.t("err_crops_first")
   elseif resource=="Axe" or resource=="Pick" or resource=="Sickle" then
-   -- Use trunk position instead of the full canopy bounds.
    local center = a:GetAttribute("Base") or a:GetPivot().Position
    if math.abs(center.X-x)<w+.65 and math.abs(center.Z-z)<d+.65 then
     if restoring then restoring[a]=true
     elseif resource=="Sickle" then plan.flowers[a]=true
-    else return resource=="Axe" and "Chop the tree first" or "Mine the rock first" end
+    else return Locale.t(resource=="Axe" and "err_chop_first" or "err_mine_first") end
    end
-  elseif a==workspace.Waymarks and part.Name~="Path" then return "Keep the sign clear"
+  elseif a==workspace.Waymarks and part.Name~="Path" then return Locale.t("err_keep_sign")
   elseif a.Name=="Tea for Two" or a.Name=="Lily Pond" or a.Name=="Last Light" or a==workspace.Garden then
-   return "Choose open land"
+   return Locale.t("err_open_land")
   elseif a.Name=="Amber Fields" and (part.Name=="Timber" or part.Name=="Post" or part.Name=="Mill") then
-   return "Choose space away from the farm fence"
+   return Locale.t("err_farm_fence")
   elseif a==workspace.Woodland and not resource then
    local tree=part
    while tree.Parent and tree.Parent~=a do tree=tree.Parent end
    local center=tree:GetPivot().Position
-   if math.abs(center.X-x)<w and math.abs(center.Z-z)<d then return "Keep clear of this tree" end
+   if math.abs(center.X-x)<w and math.abs(center.Z-z)<d then return Locale.t("err_clear_tree") end
   end
  end
 end
@@ -117,13 +123,13 @@ local function conflicts(plan,folder,restoring)
   local pos = other:GetPivot().Position
   local dx,dz = math.abs(plan.x-pos.X),math.abs(plan.z-pos.Z)
   if plan.id=="Roof" or id=="Roof" then
-   if id==plan.id and dx<1 and dz<1 then return "A roof is already here" end
+   if id==plan.id and dx<1 and dz<1 then return Locale.t("err_roof_exists") end
    continue
   end
   if floors[id] and (walls[plan.id] or plan.floor==other) then continue end
   if floors[plan.id] and walls[id] and (dx>=6 or dz>=6) then continue end
   local w,d=extent(id,other:GetAttribute("Turn") or 0)
-  if dx<plan.w+w-.03 and dz<plan.d+d-.03 then return "This spot is occupied" end
+  if dx<plan.w+w-.03 and dz<plan.d+d-.03 then return Locale.t("err_occupied") end
  end
  if not restoring and (walls[plan.id] or rails[plan.id] or plan.id=="Shelter" or plan.id=="Chest") then
   for _,p in game.Players:GetPlayers() do
@@ -131,7 +137,7 @@ local function conflicts(plan,folder,restoring)
    if root then
     local pos=root.Position
     if math.abs(plan.x-pos.X)<plan.w+.85 and math.abs(plan.z-pos.Z)<plan.d+.85 and math.abs(pos.Y-plan.cf.Y)<7 then
-     return "Step clear before building"
+     return Locale.t("err_step_clear")
     end
    end
   end
@@ -139,18 +145,18 @@ local function conflicts(plan,folder,restoring)
 end
 local function compute(player,id,target,turn,restoring)
  if type(id)~="string" or not sizes[id] or typeof(target)~="Vector3" or not (target.Magnitude<145)
-  or type(turn)~="number" or turn%1~=0 or turn<0 or turn>3 then return nil,"Choose a building piece" end
+  or type(turn)~="number" or turn%1~=0 or turn<0 or turn>3 then return nil,Locale.t("err_choose_piece") end
  local folder = workspace:FindFirstChild("Homestead")
- if not folder then return nil,"Waiting for the homestead" end
- if #folder:GetChildren()>=limit then return nil,"Recover a piece to make room" end
+ if not folder then return nil,Locale.t("err_wait_homestead") end
+ if #folder:GetChildren()>=limit then return nil,Locale.t("err_build_limit") end
  local isFloor = floors[id]
  local isPanel = walls[id] or id=="Roof"
  local unit = (isFloor or rails[id]) and 3 or 1
  local x,z = snap(target.X,unit),snap(target.Z,unit)
  local y,reason,base
- if not isFloor then base=nearestFloor(folder,target.X,target.Z,isPanel and 7.5 or 6) end
+ if not isFloor then base=nearestFloor(folder,target.X,target.Z,isPanel and 7.8 or 6) end
  if isPanel then
-  if not base then return nil,"Aim at a floor first" end
+  if not base then return nil,Locale.t("err_aim_floor") end
   local center = base:GetPivot().Position
   x,y,z = center.X,center.Y,center.Z
   if walls[id] then
@@ -166,18 +172,18 @@ local function compute(player,id,target,turn,restoring)
  local w,d=extent(id,turn)
  if not isPanel and base then
   local center=base:GetPivot().Position
-  if math.abs(x-center.X)+w>5.7 or math.abs(z-center.Z)+d>5.7 then reason="Move inward on the floor" end
+  if math.abs(x-center.X)+w>5.7 or math.abs(z-center.Z)+d>5.7 then reason=Locale.t("err_inward_floor") end
   y=center.Y
  elseif not isPanel then
   local height,slope=ground(x,z,w*.96,d*.96)
-  if not height then reason="Build on open grass"
-  elseif slope>(isFloor and 1.45 or .9) then reason="Find flatter land" end
+  if not height then reason=Locale.t("err_open_grass")
+  elseif slope>(isFloor and 1.65 or 1.15) then reason=Locale.t("err_flatter_land") end
   y=(height or target.Y)+(isFloor and .45 or 0)
  end
  local plan={id=id,x=x,z=z,turn=turn,w=w,d=d,floor=base,cf=C(x,y,z)*heading(turn),flowers={}}
  plan.key=table.concat({id,x,z,turn,y},":")
- if (math.abs(x)+w)^2+(math.abs(z)+d)^2>108^2 then reason="Stay inside the valley" end
- if not restoring and not live(player,plan.cf.Position,24) then reason="Come within 24 studs" end
+ if (math.abs(x)+w)^2+(math.abs(z)+d)^2>108^2 then reason=Locale.t("err_valley") end
+ if not restoring and not live(player,plan.cf.Position,24) then reason=Locale.t("err_reach_build") end
  if not reason and not base then reason=blocked(plan,restoring) end
  if not reason then reason=conflicts(plan,folder,restoring) end
  if reason then return nil,reason,plan end
@@ -189,6 +195,26 @@ end
 
 -- House kit. The front is local +Z. Floor pivots are on the finished walking surface.
 local oak,cedar,cream,teal,gold = "9c5538","6a3a29","fce1b3","33716a","ffbd55"
+local function addSteam(part, rate)
+ local em = Instance.new("ParticleEmitter")
+ em.Name = "WarmSteam"
+ em.Color = ColorSequence.new(Color3.fromHex("fff6e4"))
+ em.Transparency = NumberSequence.new({
+  NumberSequenceKeypoint.new(0, 1),
+  NumberSequenceKeypoint.new(.3, .55),
+  NumberSequenceKeypoint.new(1, 1),
+ })
+ em.Size = NumberSequence.new({
+  NumberSequenceKeypoint.new(0, .12),
+  NumberSequenceKeypoint.new(1, .38),
+ })
+ em.Lifetime = NumberRange.new(1.3, 2.0)
+ em.Speed = NumberRange.new(.45, .85)
+ em.SpreadAngle = Vector2.new(14, 14)
+ em.Rate = rate or 2.2
+ em.Parent = part
+end
+
 local function artwork(plan,ghost)
  local id,cf = plan.id,plan.cf
  if decor[id] then
@@ -224,8 +250,8 @@ local function artwork(plan,ghost)
   for _,s in {-1,1} do piece("Rim",V(.72,.12,.72),where*C(0,s*.38,0),cedar,wood,false) end
   if not ghost then
    local glow=Instance.new("PointLight")
-   glow.Range=10
-   glow.Brightness=.85
+   glow.Range=11
+   glow.Brightness=.92
    glow.Color=Color3.fromHex("ffc071")
    glow.Parent=bulb
   end
@@ -236,7 +262,6 @@ local function artwork(plan,ghost)
   local angle=math.atan(gradient)
   local wide=halfWidth+.7
   for _,s in {-1,1} do
-   -- Broad red tile courses with a darker reveal on the lower edge.
    for j=0,2 do
     local x=(j+.5)*step*(wide/halfWidth)
     local course = C(s*x,y+rise-x*gradient,.0)*A(0,0,-s*angle)
@@ -276,8 +301,8 @@ local function artwork(plan,ghost)
   box("Post",.45,height+.55,.75,opening/2+.24,(height+.55)/2,0,cedar)
   if ghost then return end
   local prompt=Instance.new("ProximityPrompt")
-  prompt.ActionText="Open"
-  prompt.ObjectText=id
+  prompt.ActionText=Locale.t("prompt_open")
+  prompt.ObjectText=Locale.name(id)
   prompt.RequiresLineOfSight=false
   prompt.MaxActivationDistance=9
   prompt.Parent=jamb
@@ -297,12 +322,15 @@ local function artwork(plan,ghost)
     end
    end
    busy=true
-   prompt.ActionText=open and "Close" or "Open"
+   prompt.ActionText=Locale.t(open and "prompt_close" or "prompt_open")
    m:SetAttribute("Open",open)
+   if fxApi and fxApi.playAt then
+    fxApi.playAt(jamb.Position, fxApi.SFX.woodChop, open and 1.15 or .92, .32, 1.0)
+   end
    for _,v in leaf:GetChildren() do v.CanCollide=false end
    local start=os.clock()
    repeat
-    local t=math.clamp((os.clock()-start)/.36,0,1)
+    local t=math.clamp((os.clock()-start)/.34,0,1)
     local ease=Tween:GetValue(t,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
     if not m.Parent then return end
     leaf:PivotTo(pivot*heading(open and ease or 1-ease))
@@ -363,7 +391,7 @@ local function artwork(plan,ghost)
   end
   for _,y in {1,2.49} do box("Rail",5.94,.56,.27,0,y,0,"d59d63") end
  elseif id=="Supper" or id=="Brunch" then
-  -- Two place settings. The seats face each other across the runner.
+  -- Two cozy place settings with gentle warm steam above the tea and dishes.
   local function disc(name,x,y,z,width,height,depth,color)
    local p=piece(name,V(height,width,depth),C(x,y,z)*A(0,0,math.pi/2),color,Enum.Material.SmoothPlastic,false)
    p.Shape=Enum.PartType.Cylinder
@@ -377,7 +405,7 @@ local function artwork(plan,ghost)
     box("Stool",.35,1.3,1.38,i*.86,.65,s*3.22,cedar,wood,false)
    end
    piece("Seat",V(2.38,.34,1.83),C(0,1.32,s*3.22)*heading(s==1 and 0 or 2),teal,wood,true,ghost and "Part" or "Seat")
-   disc("Plate",0,2.85,s*1.03,1.58,.09,1.45,cream)
+   local plate = disc("Plate",0,2.85,s*1.03,1.58,.09,1.45,cream)
    if id=="Supper" then
     box("Fillet",1.05,.14,.57,0,2.99,s*1.03,"e38361",Enum.Material.SmoothPlastic,false)
     disc("Lemon",.36,3.08,s*1.13,.4,.06,.4,"fee379")
@@ -386,7 +414,11 @@ local function artwork(plan,ghost)
     disc("Yolk",.08,3.03,s*1.03,.46,.12,.46,"ffad26")
    end
    disc("Cup",s*1.72,3.06,s*.94,.56,.62,.56,"e4ae78")
-   disc("Tea",s*1.72,3.38,s*.94,.46,.025,.46,"773c2c")
+   local tea = disc("Tea",s*1.72,3.38,s*.94,.46,.025,.46,"773c2c")
+   if not ghost then
+    addSteam(tea, 1.8)
+    addSteam(plate, 1.2)
+   end
   end
   light(C(0,3.26,0))
  elseif id=="Chest" then
@@ -398,8 +430,8 @@ local function artwork(plan,ghost)
   end
   if not ghost and onChest then
    local prompt=Instance.new("ProximityPrompt")
-   prompt.ObjectText="Shared chest"
-   prompt.ActionText="Share"
+   prompt.ObjectText=Locale.t("prompt_chest")
+   prompt.ActionText=Locale.t("prompt_share")
    prompt.MaxActivationDistance=8
    prompt.RequiresLineOfSight=false
    prompt.Parent=lid
@@ -422,7 +454,7 @@ end
 
 function Build.preview(plan,invalid)
  local m=artwork(plan,true)
- local tint=Color3.fromHex(invalid and "ff564a" or "70ffb0")
+ local tint=Color3.fromHex(invalid and "ff5247" or "5bf29f")
  for _,v in m:GetDescendants() do
   if v:IsA("BasePart") then
    v.Anchored=true
@@ -430,19 +462,28 @@ function Build.preview(plan,invalid)
    v.CanCollide=false
    v.CanQuery=false
    v.CastShadow=false
-   v.Transparency=.48
-   v.Color=v.Color:Lerp(tint,.76)
+   v.Transparency=.44
+   v.Color=v.Color:Lerp(tint,.72)
   elseif v:IsA("Light") then v.Enabled=false end
  end
+ local hl = Instance.new("Highlight")
+ hl.DepthMode = Enum.HighlightDepthMode.Occluded
+ hl.FillColor = tint
+ hl.FillTransparency = .74
+ hl.OutlineColor = Color3.fromHex(invalid and "ff847a" or "d4ffe6")
+ hl.OutlineTransparency = .08
+ hl.Parent = m
  return m
 end
-function Build.init(callback,clear)
+
+function Build.init(callback,clear,fx)
  assert(Run:IsServer())
- onChest,hideWild=callback,clear
+ onChest,hideWild,fxApi=callback,clear,fx
  local folder=workspace:FindFirstChild("Homestead") or Instance.new("Folder")
  folder.Name="Homestead"
  folder.Parent=workspace
 end
+
 local function commit(plan)
  local model=artwork(plan,false)
  model:SetAttribute("Turn",plan.turn)
@@ -450,42 +491,69 @@ local function commit(plan)
  model.Parent=workspace.Homestead
  return model
 end
+
 function Build.place(player,id,point,turn)
  assert(Run:IsServer())
  local plan,reason=Build.plan(player,id,point,turn)
  if not plan then return nil,reason end
  local model=commit(plan)
  if hideWild then for flower in plan.flowers do hideWild(flower) end end
+ -- Satisfying visual and audible placement feedback (never modifies pivot or save data)
+ local flash = Instance.new("Highlight")
+ flash.FillColor = Color3.fromHex("ffe8a3")
+ flash.OutlineColor = Color3.fromHex("fff6d1")
+ flash.FillTransparency = .42
+ flash.OutlineTransparency = .15
+ flash.Parent = model
+ Tween:Create(flash, TweenInfo.new(.34, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+  FillTransparency = 1, OutlineTransparency = 1
+ }):Play()
+ Debris:AddItem(flash, .4)
+ if fxApi then
+  local pos = plan.cf.Position
+  if fxApi.playAt then
+   local isStone = id == "StoneFloor" or id == "StoneWall" or id == "Roof" or id == "Lantern"
+   fxApi.playAt(pos, isStone and fxApi.SFX.rockHit or fxApi.SFX.woodChop, isStone and .92 or .82, .52, 1.1)
+  end
+  if fxApi.burst then
+   fxApi.burst(pos + Vector3.yAxis * .6, Color3.fromHex("ffe4a8"), "build", 10)
+  end
+  if fxApi.ripple then
+   fxApi.ripple(pos, Color3.fromHex("ffdf94"), math.min(math.max(plan.w, plan.d) * 1.9, 10), .42)
+  end
+ end
  return model
 end
+
 function Build.remove(player,target)
  assert(Run:IsServer())
  local folder=workspace.Homestead
- if typeof(target)~="Instance" or not target:IsDescendantOf(folder) then return nil,"Aim at a built item" end
+ if typeof(target)~="Instance" or not target:IsDescendantOf(folder) then return nil,Locale.t("err_aim_built") end
  while target.Parent~=folder do target=target.Parent end
- if not Build.items[target.Name] then return nil,"Aim at a built item" end
+ if not Build.items[target.Name] then return nil,Locale.t("err_aim_built") end
  local pos=target:GetPivot().Position
- if not live(player,pos,24) then return nil,"Walk closer to recover it" end
+ if not live(player,pos,24) then return nil,Locale.t("err_closer_recover") end
  if floors[target.Name] then
   for _,child in folder:GetChildren() do
-   if child:GetAttribute("Support")==pos then return nil,"Recover the pieces on this floor first" end
+   if child:GetAttribute("Support")==pos then return nil,Locale.t("err_remove_upper") end
   end
  end
  for _,v in target:GetDescendants() do
-  if v:IsA("Seat") and v.Occupant then return nil,"Someone is sitting here" end
+  if v:IsA("Seat") and v.Occupant then return nil,Locale.t("err_occupied_seat") end
  end
  local id=target.Name
  target:Destroy()
  return id
 end
+
 function Build.nearChest(player)
  for _,m in workspace.Homestead:GetChildren() do
   if m.Name=="Chest" and live(player,m:GetPivot().Position,10) then return true end
  end
  return false
 end
+
 -- Store only recipe IDs and snapped input coordinates. Recompute heights, occupancy and artwork.
--- A wall records its supporting floor's center plus its edge direction.
 function Build.save()
  assert(Run:IsServer())
  local rows={}
@@ -495,6 +563,7 @@ function Build.save()
  end
  return rows
 end
+
 function Build.restore(rows,clearResource)
  assert(Run:IsServer())
  local folder=workspace.Homestead
@@ -523,4 +592,5 @@ function Build.restore(rows,clearResource)
  if clearResource then for m in hidden do clearResource(m) end end
  return true
 end
+
 return Build
