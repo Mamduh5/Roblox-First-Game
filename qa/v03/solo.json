@@ -1,0 +1,53 @@
+{
+  "requestProbes": {
+    "failures": [],
+    "passed": true,
+    "checks": 14
+  },
+  "replantedPine": {
+    "1": true,
+    "2": "nil",
+    "3": {
+      "1": {
+        "Stone": 2,
+        "WheatSeed": 2,
+        "SunflowerSeed": 2,
+        "DaisySeed": 3,
+        "PumpkinSeed": 2,
+        "CherrySeed": 1,
+        "Wood": 26,
+        "PineSeed": 2,
+        "Equipped": "Axe",
+        "Ready": true
+      },
+      "2": "+24 wood   +2 Pine seeds",
+      "3": "Chop a tree twice for wood and saplings",
+      "4": false,
+      "5": "404, 299"
+    }
+  },
+  "craftedChestFenceGate": {
+    "1": true,
+    "2": "true",
+    "3": {
+      "1": {
+        "Wood": 21,
+        "WheatSeed": 2,
+        "SunflowerSeed": 2,
+        "Fence": 0,
+        "DaisySeed": 3,
+        "PumpkinSeed": 2,
+        "Chest": 0,
+        "Gate": 0,
+        "CherrySeed": 1,
+        "PineSeed": 2,
+        "Stone": 2,
+        "Ready": true
+      },
+      "2": "Placed Gate  •  0 left",
+      "3": "1–6   Tools     ·     B   Bag     ·     C   Make     ·     X   Clear",
+      "4": false,
+      "5": "405, 299"
+    }
+  }
+}

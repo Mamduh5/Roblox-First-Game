@@ -1,0 +1,8 @@
+{
+  "case": "Solo restored cabin, open door. Repositioned Clover on server at previous failure point. Pressed Q outside and walked to (-10,37), then Q to stay.",
+  "feedback": "Clover will stay nearby",
+  "reached": true,
+  "stayed": true,
+  "start": "-19.3700008392334, 1.6500000953674316, 28.1299991607666",
+  "finish": "-10.684717178344727, 1.2000000476837158, 34.00981521606445"
+}

@@ -1,25 +1,43 @@
-# Our Little World
+# Our Little World · Build Our Home
 
-Start at the cottage. Facing the front door, go left for Minnow Lake, right for the windmill, or around the cottage for the woodland and bridge. Turn around at spawn and follow the sign for the meadow and Sunset Hill. Walk onto a bench to sit and jump to stand. The cottage pond is shallow scenery. The larger western lake uses terrain water.
+V0.3 · Private release 19. Join the same server and check the save status in Bag before a long build. If the session is unsaved, changes can disappear when you leave.
 
-## V0.2 controls
+Open [the private world](https://www.roblox.com/games/79412586069118) together. The cottage, ten beds and pond are home. Face the front door for the lake on the left and the windmill on the right. The woodland and bridge lie behind the cottage. Turn away from the door to find the meadow and Sunset Hill. Look for the sealed envelope under the pergola. Tap the note to fold it.
 
-- Tap Garden or press B. Select Daisy, Sunflower, Wheat, Pumpkin, Cherry or Pine and tap clear level grass within 16 studs. Trees need extra room. Tap the selected tool again to put it away. Seeds are unlimited.
-- On the ten original plots, use E or tap to plant a daisy. Water a new plant, watch it grow for about six seconds and harvest. Either player can help. Wheat and pumpkin harvests provide snacks.
-- Use E to pet a rabbit or chicken and F to feed it. Tap the prompts on touch devices. Free snacks are available when you have no crops. On the western pier cast from either rod and stay nearby to see the catch released.
-- Place a bench, lantern or flowerpot like a seed. Benches face you. Pick Remove and tap the base of your own item. Stand up before removing a seat. Up to 64 items can exist, including 16 decorations at most. Free planting stops at 54 to leave space for the home plots. Everything resets when the server ends.
-- Look for the envelope under the hilltop pergola. Tap the card to fold it or walk away.
+## Your first home
+
+Try the amber tree just beyond the bench on the lake side. Cut it down and split a rock among the flowers. One tree and one rock provide enough for a small cottage. You can also clear and build elsewhere.
+
+1. Select the axe, aim at the trunk and click twice. Use the pickaxe on a rock. Watch the outline and the tool hint. Approach the base if you are too far away.
+2. Open **Make**, select **Oak floor**, choose **Make one** and then **Build**. Move the green preview over clear land and click to place. A red preview means the spot is blocked. Check the hint. Touch players tap the site, then Place.
+3. Make three walls and a doorway. Aim at different edges of the floor to snap each one on. Stand clear of the edge. Aim inside the floor to add a roof. R rotates the roof ridge. Leave a doorway and use E to open it. Try **Salvage** to take a piece back into your bag. Reclaim supported pieces before lifting a floor.
+4. Share the work. In **Bag → Share**, choose an item and give or take one at a time. Counts show bag on the left and chest on the right. A placed chest opens the same shared stock. Either player can build or reclaim shared pieces.
+5. Gather seeds from flowers. Plant in the garden or on clear grass, water and harvest. Grow wheat or pumpkins for animals. Feed a chicken to get an egg, or fish for supper. Use Make to set a table for two. Walk onto a seat to sit and jump to get up.
+
+## Controls
+
+| Key or belt | What to do |
+| --- | --- |
+| 1 · Axe | Chop mature trees. Replant pine or cherry seeds. Wild sources grow back if the space stays free. |
+| 2 · Pickaxe | Mine stone in two hits. |
+| 3 · Gather | Cut wild plants for seeds and flowers. Harvest mature crops for products and more seed. |
+| 4 · Water | Aim at a new planting. E also waters or harvests nearby. Crops grow in about six seconds and trees in ten. |
+| 5 · Fish | Aim at Minnow Lake or the lily pond. Cast, watch the float turn gold, then click again within nine seconds. Stay near your cast. |
+| 6 · Salvage | Recover a building piece, decoration or planted seed. Stand up before moving seats. |
+| B · Bag | Inspect supplies or select seeds and crafted items. Share opens common storage. Guide shows the basics. |
+| C · Make | Pick a recipe. Costs show held / needed. Crafting spends your own supplies. Placement uses the crafted piece. |
+| R · Turn | Rotate in quarter turns. Walls and doors favor the nearest edge. Aim near the floor center to select the direction with R. |
+| X | Put away the current item. Selecting the same tool again also clears it. |
+| Q / F | Pet or ask a friend to follow or stay with Q. Feed with F using wheat first, then pumpkin. Feeding near a hen house gives an extra product. |
+| E | Doors, gates, garden prompts, chest and the hill letter. Approach the object and face it. |
+
+## Saving and co-op
+
+The private experience uses a single homestead key. Both players share the buildings, plants, decor, chest and animal friendships. Each keeps their own supplies. Join the same server for real-time play. Check the bottom of the bag for save status. Online autosaves run every 45 seconds and on shutdown. A busy, offline or failed session may lose progress. Studio sessions always reset. Tools have no durability. There are no daily requirements, hunger or animal neglect penalties.
 
 ## Learn the project
 
-- Workspace contains the handmade scene, SpawnLocation, native Seats and Garden soil prompts.
-- StarterPlayer > StarterPlayerScripts > Letter owns the picker, click and tap handling, and private sunset card. Edit the message string near the top, test and publish privately again. ClearView hides obstructing tree models locally.
-- ReplicatedStorage > GardenAction carries a choice and point to ServerScriptService > Gardener. It checks the living avatar, reach, cooldown, terrain, line of sight, spacing and limits. Server templates supply the models. Growth, watering and harvesting run on the server. Roblox replicates Workspace > Growing to everyone.
-- ServerScriptService > Countryside moves four animals and handles native prompts, snacks, two independent fishing rods and the catch animations. Neither script needs a database.
-
-## Acceptance
-
-Use Studio Server & Clients with two players. Both must spawn, see one another, move and plant. Cross-water and harvest, check the shared results and try simultaneous fishing and feeding. Inspect decorations, meshes, seats, the cottage doorway and hill letter in play. Verify restricted publication separately. No join or interaction blockers are acceptable.
+In Studio, Gardener starts World. Fields handles plants and gathering, Life runs fishing and animal behavior, Tools builds handheld models and Save manages shared storage. ReplicatedStorage holds Book, Aim and Build. Letter owns the HUD, input and editable message. ClearView fades obstructing foliage. Gameplay uses the GardenAction remote with server checks for inventory, reach and placement. The editable scripts live in src. Setup.luau is an Edit migration for a V0.2 copy and must never run as a gameplay script.
 
 ## Play together
 
