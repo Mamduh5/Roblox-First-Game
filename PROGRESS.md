@@ -1,5 +1,33 @@
 # Our Little World
 
+## Script-first verification · 25 December 2026
+
+**PASS on a local V0.2 copy** in roughly seven minutes including setup and visual review. No desktop control, publishing, cloud saves, permission changes, installs or V0.3 edits. The first Studio Play launch disconnected and returned to the start page. All subsequent testing used a disposable copy matching the V0.2 checksum below. Reopened the original place in Edit and checked its four script sources against V0.2, absence of test helpers and PRIVATE visibility. The previous version history check remains the publication evidence.
+
+### Reproduce with Studio MCP
+
+1. Discover tools, list_roblox_studios and identify an available Studio. Use a fresh local copy. Never install the runner in the connected game or in a recovery file. From the repository in PowerShell run
+
+   ```powershell
+   $copy = Join-Path $env:TEMP ("OLW-QA-" + [guid]::NewGuid() + ".rbxl")
+   Copy-Item -LiteralPath "Our Little World V0.2.rbxl" -Destination $copy
+   Get-FileHash -LiteralPath $copy
+   Get-Content -Raw -Encoding UTF8 qa/run.luau
+   ```
+
+2. Use open_place with file_path set to the copy. Verify the filename, persistedToCloud=false and Edit mode. Pass the full [runner](qa/run.luau) as execute_luau code in Edit. It refuses nonzero place or universe IDs. StudioTestService launches two clients and a server. Studio may open simulation windows automatically and consume noticeable resources. No desktop input is required.
+3. Poll Edit with `return workspace:GetAttribute("OLWResult")` until RUNNING becomes JSON. Allow several minutes for launch and the 210-second server watchdog. Treat missing results, timeouts or incomplete client reports as failures. The runner removes its temporary scripts on return. Clear the receipt with `workspace:SetAttribute("OLWResult",nil)`. Verify OLWTest and CheckGate are absent. Discard the copy after use. If a close prompt would interrupt the owner, save only the verified clean temporary file via MCP first.
+4. For independent review use [the actual JSON](qa/result.json), [captures](qa/views/), [fishing clip](qa/fishing.mp4), and script_read on ServerScriptService.Gardener and Countryside and StarterPlayer.StarterPlayerScripts.Letter and ClearView in a local copy. No desktop access needed.
+
+### Verified scope and limitations
+
+- TestService registered and passed the two-player spawn and death/respawn test on the simulated server. It was disabled in Edit. StudioTestService returned both client reports through EndTest. A five-second probe had zero connected players, so the runner waits for healthy avatars.
+- Both clients used VirtualInput B to open and close Garden, Humanoid movement and visible native prompt holds. Both saw each other's crops, cross-watered, reached maturity, harvested, gained food and saw removal. Both saw bench, flowerpot and lantern placement and removal. Player1 petted and fed Clover. Player2 caught a silver trout. Both opened the card and returned to normal camera control. Placement and removal call the normal GardenAction remote directly. Pointer targeting, actual touch and hosted account joins remain unverified.
+- Open Cloud Luau execution-session read was allowed and write was disabled for this experience. Skipped task creation. No credential or scope requests.
+- For landscape review use screen_capture in Edit with each [camera position and look target](qa/views.json) at roughly five studs above the surface. Inspected cottage, woodland, meadow, farmland, lake and Sunset Hill. The central cottage view obscures parts of the signs behind lantern posts. Pines crowd the woodland trail. The meadow path, windmill, pier and hill envelope are distinguishable.
+- In a separate solo start_stop_play session, follow the runner's waypoints and use Client screen_capture after B, pumpkin placement and maturity, petting, feeding and ReadLetter. The menu and letter were legible. The avatar partly hid Clover during petting. The feed view shows her clearly. MCP logged camera resets to Custom after execute_luau, so the letter image verifies card layout only. The multiplayer test separately checked Scriptable and return to Custom.
+- Start Client video_capture just before the visible Cast line prompt and stop after six seconds. Inspected half-second samples of the 6.34-second solo clip. The orange float gives way to a sun carp rising and dropping out of view after the catch message. This was a timing sample, not a frame-rate test. Visual acceptance remains with the owner.
+
 ## V0.2 published privately
 
 Studio Version History showed v16 Published and v7 Previously Published. Open Cloud confirmed PRIVATE on universe 10794421550 after publication. [Open the experience](https://www.roblox.com/games/79412586069118). No invitations or spending. Next owner action is to review the letter and use the private access instructions in GAME.md.

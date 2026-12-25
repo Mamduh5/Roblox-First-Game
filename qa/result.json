@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "native": "Enum.TestRunStatus.Pass",
+  "clients": {
+    "Player1": {
+      "status": "PASS",
+      "menu": "PASS",
+      "passed": [
+        "Spawn + peer visible",
+        "Walk + planted Pumpkin + saw Wheat",
+        "Watered peer's Wheat",
+        "Both reached maturity",
+        "Harvest + food + replicated removal",
+        "Bench, pot, light placed + removed",
+        "Pet response",
+        "Fed the harvested crop",
+        "Hill climb + letter"
+      ]
+    },
+    "Player2": {
+      "status": "PASS",
+      "menu": "PASS",
+      "passed": [
+        "Spawn + peer visible",
+        "Walk + planted Wheat + saw Pumpkin",
+        "Watered peer's Pumpkin",
+        "Both reached maturity",
+        "Harvest + food + replicated removal",
+        "Bench, pot, light placed + removed",
+        "Caught a silver trout!  Released ♥",
+        "Hill climb + letter"
+      ]
+    }
+  },
+  "phase": "complete"
+}
